@@ -1,0 +1,42 @@
+name = "Wuthering Waves"
+
+[movement]
+up = "W"
+down = "S"
+left = "A"
+right = "D"
+deadzone = 0.12
+sensitivity = 1.0
+curve = 1.0
+ramp_per_second = 10.0
+
+[mouse]
+sensitivity_x = 0.01
+sensitivity_y = 0.01
+multiplier = 1.0
+invert_x = false
+invert_y = false
+smoothing = 0.4
+deadzone = 0.1
+curve = 1.0
+max_speed = 1.0
+decay_per_second = 14.0
+
+[bindings]
+a = "Space"
+b = "E"
+x = "Q"
+y = "F"
+left_bumper = "1"
+right_bumper = "2"
+left_trigger = "LeftShift"
+right_trigger = "RMB"
+back = "Tab"
+start = "Esc"
+guide = "3"
+left_stick = "C"
+right_stick = "V"
+dpad_up = "Up"
+dpad_down = "Down"
+dpad_left = "Left"
+dpad_right = "Right"
