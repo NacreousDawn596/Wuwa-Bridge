@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WuWa Bridge — social card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400;1,500;1,600&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050912;
+    --ink: #e9eef7;
+    --muted: #9aa8bf;
+    --faint: #66758e;
+    --cyan: #7fe3f5;
+    --teal: #55d6c2;
+    --gold: #e8cc96;
+    --gold-light: #f6e5bf;
+    --line: rgba(158, 190, 232, 0.16);
+    --display: "Cormorant Garamond", "P052", "Palatino Linotype", Georgia, serif;
+    --body: "Manrope", "Inter", system-ui, sans-serif;
+    --mono: "JetBrains Mono", "DejaVu Sans Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    position: relative;
+    background:
+      radial-gradient(640px 460px at 84% 46%, rgba(64, 148, 190, 0.24), transparent 70%),
+      radial-gradient(520px 380px at 96% 108%, rgba(232, 204, 150, 0.12), transparent 70%),
+      radial-gradient(520px 340px at 6% -10%, rgba(88, 120, 210, 0.18), transparent 72%),
+      linear-gradient(160deg, #060b16 0%, #050912 46%, #04070f 100%);
+    color: var(--ink);
+    font-family: var(--body);
+    -webkit-font-smoothing: antialiased;
+  }
+  .stars {
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(1.4px 1.4px at 6% 14%, rgba(214, 240, 255, 0.75) 50%, transparent 51%),
+      radial-gradient(1px 1px at 14% 62%, rgba(214, 240, 255, 0.5) 50%, transparent 51%),
+      radial-gradient(1.6px 1.6px at 22% 30%, rgba(246, 229, 191, 0.6) 50%, transparent 51%),
+      radial-gradient(1px 1px at 29% 84%, rgba(214, 240, 255, 0.45) 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 37% 8%, rgba(214, 240, 255, 0.65) 50%, transparent 51%),
+      radial-gradient(1px 1px at 43% 48%, rgba(246, 229, 191, 0.4) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 52% 22%, rgba(214, 240, 255, 0.55) 50%, transparent 51%),
+      radial-gradient(1px 1px at 58% 74%, rgba(214, 240, 255, 0.5) 50%, transparent 51%),
+      radial-gradient(1.3px 1.3px at 66% 12%, rgba(246, 229, 191, 0.55) 50%, transparent 51%),
+      radial-gradient(1px 1px at 71% 90%, rgba(214, 240, 255, 0.4) 50%, transparent 51%),
+      radial-gradient(1.7px 1.7px at 78% 18%, rgba(214, 240, 255, 0.7) 50%, transparent 51%),
+      radial-gradient(1px 1px at 83% 64%, rgba(246, 229, 191, 0.5) 50%, transparent 51%),
+      radial-gradient(1.3px 1.3px at 89% 34%, rgba(214, 240, 255, 0.55) 50%, transparent 51%),
+      radial-gradient(1px 1px at 93% 80%, rgba(214, 240, 255, 0.45) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 97% 10%, rgba(246, 229, 191, 0.6) 50%, transparent 51%),
+      radial-gradient(1px 1px at 4% 92%, rgba(214, 240, 255, 0.4) 50%, transparent 51%);
+  }
+  .grain {
+    position: absolute;
+    inset: 0;
+    opacity: 0.05;
+    background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.5) 0 1px, transparent 1px 3px);
+    mix-blend-mode: overlay;
+  }
+  .frame {
+    position: absolute;
+    inset: 22px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    pointer-events: none;
+  }
+  .frame::before,
+  .frame::after {
+    content: "";
+    position: absolute;
+    width: 46px;
+    height: 46px;
+    border: 1px solid rgba(232, 204, 150, 0.45);
+  }
+  .frame::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; border-radius: 22px 0 0 0; }
+  .frame::after { right: -1px; bottom: -1px; border-top: 0; border-left: 0; border-radius: 0 0 22px 0; }
+
+  .copy {
+    position: absolute;
+    top: 54px;
+    left: 66px;
+    width: 660px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand img { width: 38px; height: 38px; display: block; }
+  .brand span {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .brand span i { font-style: normal; color: var(--faint); }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 34px 0 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--cyan);
+  }
+  .eyebrow::before {
+    content: "";
+    width: 34px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--cyan), rgba(127, 227, 245, 0.1));
+  }
+
+  h1 {
+    margin: 10px 0 0 -4px;
+    font-family: var(--display);
+    font-size: 118px;
+    font-weight: 400;
+    line-height: 0.84;
+    letter-spacing: -0.022em;
+  }
+  h1 .thin { display: block; font-weight: 300; color: rgba(233, 238, 247, 0.88); }
+  h1 em {
+    display: block;
+    font-style: italic;
+    font-weight: 400;
+    background: linear-gradient(108deg, #d7f8ff 4%, #86e6f6 42%, #e8cc96 98%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 30px rgba(127, 227, 245, 0.24));
+  }
+
+  .tagline {
+    margin: 16px 0 0;
+    font-family: var(--display);
+    font-style: italic;
+    font-size: 31px;
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--gold-light);
+  }
+
+  .flow {
+    margin: 16px 0 0;
+    max-width: 580px;
+    color: var(--muted);
+    font-size: 15.5px;
+    font-weight: 500;
+    line-height: 1.55;
+    letter-spacing: 0.005em;
+  }
+  .flow b { color: var(--ink); font-weight: 600; }
+  .flow .arrow { color: var(--cyan); padding: 0 2px; }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .chips span {
+    display: inline-flex;
+    align-items: center;
+    height: 27px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(10, 18, 32, 0.66);
+    color: #c3d3e8;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .chips span:first-child { border-color: rgba(127, 227, 245, 0.32); color: #c9f4fd; }
+
+  .foot {
+    position: absolute;
+    left: 66px;
+    bottom: 42px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--gold);
+    letter-spacing: 0.02em;
+  }
+  .foot i { font-style: normal; color: var(--faint); }
+  .foot .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--faint); }
+
+  .resonance {
+    position: absolute;
+    top: 50%;
+    right: 62px;
+    width: 400px;
+    height: 400px;
+    margin-top: -198px;
+  }
+  .ring { position: absolute; border-radius: 50%; }
+  .r1 {
+    inset: 0;
+    border: 1px solid rgba(127, 227, 245, 0.26);
+    box-shadow: inset 0 0 90px rgba(84, 178, 214, 0.12), 0 0 80px rgba(84, 178, 214, 0.1);
+  }
+  .r2 { inset: 9%; border: 1px dashed rgba(232, 204, 150, 0.32); }
+  .r3 { inset: 20%; border: 1px solid rgba(158, 200, 235, 0.16); }
+  .r4 {
+    inset: 29%;
+    border: 1px solid transparent;
+    border-top-color: var(--cyan);
+    border-right-color: rgba(127, 227, 245, 0.4);
+    transform: rotate(-28deg);
+  }
+  .r5 {
+    inset: 37%;
+    border: 1px solid transparent;
+    border-bottom-color: rgba(232, 204, 150, 0.65);
+    border-left-color: rgba(232, 204, 150, 0.2);
+    transform: rotate(24deg);
+  }
+  .orb {
+    position: absolute;
+    inset: 31%;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 38%, rgba(26, 58, 84, 0.9), rgba(6, 11, 22, 0.96) 72%);
+    border: 1px solid rgba(127, 227, 245, 0.3);
+    box-shadow: 0 0 70px rgba(90, 190, 225, 0.25), inset 0 0 40px rgba(0, 0, 0, 0.6);
+  }
+  .orb img { width: 132px; height: 132px; filter: drop-shadow(0 0 22px rgba(127, 227, 245, 0.35)); }
+  .sat {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #c9f6ff;
+    box-shadow: 0 0 12px rgba(127, 227, 245, 0.9);
+  }
+  .sat.gold { background: var(--gold-light); box-shadow: 0 0 12px rgba(232, 204, 150, 0.9); }
+  .s1 { top: -3px; left: 50%; margin-left: -3px; }
+  .s2 { right: 22px; top: 58px; }
+  .s3 { bottom: 34px; left: 44px; }
+  .s4 { top: 118px; left: 12px; width: 5px; height: 5px; }
+
+  .rlabels span {
+    position: absolute;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .rl1 { top: 46%; left: -48px; color: var(--cyan) !important; }
+  .rl2 { top: 5%; left: 50%; transform: translateX(-50%); color: var(--gold) !important; }
+  .rl3 { top: 46%; right: -44px; color: var(--cyan) !important; }
+  .rl4 { bottom: 3%; left: 50%; transform: translateX(-50%); color: var(--gold) !important; }
+</style>
+</head>
+<body>
+  <div class="stars"></div>
+  <div class="grain"></div>
+  <div class="frame"></div>
+
+  <div class="copy">
+    <div class="brand">
+      <img src="../../assets/img/emblem.svg" alt="">
+      <span>WuWa Bridge <i>· tidal input relay</i></span>
+    </div>
+
+    <p class="eyebrow">Keyboard + mouse → Android controller</p>
+    <h1><span class="thin">WuWa</span><em>Bridge</em></h1>
+    <p class="tagline">Let the tide carry your controls.</p>
+    <p class="flow"><b>Keyboard + mouse</b> <span class="arrow">→</span> virtual Xbox gamepad <span class="arrow">→</span> scrcpy UHID <span class="arrow">→</span> Wuthering Waves on Android.</p>
+    <div class="chips">
+      <span>Rust · egui</span>
+      <span>Wayland only</span>
+      <span>no root</span>
+      <span>no daemon</span>
+      <span>no network</span>
+    </div>
+  </div>
+
+  <div class="resonance">
+    <span class="ring r1"></span>
+    <span class="ring r2"></span>
+    <span class="ring r3"></span>
+    <span class="ring r4"></span>
+    <span class="ring r5"></span>
+    <div class="orb"><img src="../../assets/img/emblem.svg" alt=""></div>
+    <span class="sat s1"></span>
+    <span class="sat gold s2"></span>
+    <span class="sat s3"></span>
+    <span class="sat gold s4"></span>
+    <div class="rlabels">
+      <span class="rl1">evdev</span>
+      <span class="rl2">uinput</span>
+      <span class="rl3">SDL3</span>
+      <span class="rl4">UHID</span>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>nacreousdawn596.github.io/Wuwa-Bridge</span>
+    <span class="dot"></span>
+    <span>github.com/NacreousDawn596/Wuwa-Bridge</span>
+  </div>
+</body>
+</html>

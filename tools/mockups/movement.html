@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WuWa Bridge — Movement (UI preview mockup)</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="body-movement">
+<div class="app">
+  <header class="topbar">
+    <span class="title">WuWa Bridge</span>
+    <span class="sub">keyboard + mouse → virtual Xbox gamepad → scrcpy UHID</span>
+    <div class="top-pills">
+      <span class="pill ok">scrcpy running</span>
+      <span class="pill ok">Capture running</span>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <nav class="nav">
+        <span class="nav-item">Dashboard</span>
+        <span class="nav-item">Controls</span>
+        <span class="nav-item">Mouse</span>
+        <span class="nav-item sel">Movement</span>
+        <span class="nav-item">Controller Tester</span>
+        <span class="nav-item">Logs &amp; Diagnostics</span>
+      </nav>
+      <div class="side-hints">
+        <span>Devices are grabbed only while capture runs.</span>
+        <span>Pause / resume input: CTRL+ALT+P</span>
+        <span>Emergency release: CTRL+ALT+X</span>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="page-head">
+        <h1>Movement</h1>
+        <p>WASD (or your chosen keys) drive the left stick. Diagonals are normalized so W+D never exceeds full deflection.</p>
+      </div>
+
+      <div class="cols2">
+        <section class="card">
+          <h2 class="card-title">Movement keys</h2>
+          <table class="bind-table">
+            <thead>
+              <tr><th class="c1">Direction</th><th class="c2">Key</th><th class="c3"></th><th class="c4"></th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="b-control">Up</td><td class="b-key">W</td><td><span class="btn md">Bind</span></td><td><span class="btn md dis">Reset</span></td></tr>
+              <tr><td class="b-control">Down</td><td class="b-key">S</td><td><span class="btn md">Bind</span></td><td><span class="btn md dis">Reset</span></td></tr>
+              <tr><td class="b-control">Left</td><td class="b-key">A</td><td><span class="btn md">Bind</span></td><td><span class="btn md dis">Reset</span></td></tr>
+              <tr><td class="b-control">Right</td><td class="b-key">D</td><td><span class="btn md">Bind</span></td><td><span class="btn md dis">Reset</span></td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">Live left stick</h2>
+          <div class="stickviz">
+            <div class="well"></div>
+            <div class="ring"></div>
+            <div class="h-line"></div>
+            <div class="v-line"></div>
+            <div class="vec" style="left:120px;top:113px;width:100.4px;transform:rotate(-45deg)"></div>
+            <div class="tip" style="left:182px;top:34px"></div>
+            <div class="cap">Left stick</div>
+          </div>
+          <p class="readout">X +0.71   Y -0.71   |v| 1.00</p>
+          <p class="tiny-cap">Live from the virtual gamepad.</p>
+        </section>
+      </div>
+
+      <section class="card">
+        <h2 class="card-title">Left stick tuning</h2>
+        <div class="slider-row">
+          <span class="track" style="--p:100"><span class="fill"></span><span class="knob"></span></span>
+          <span class="s-val">1.00</span>
+          <span class="s-label">Sensitivity</span>
+        </div>
+        <div class="slider-row">
+          <span class="track" style="--p:13.3"><span class="fill"></span><span class="knob"></span></span>
+          <span class="s-val">0.12</span>
+          <span class="s-label">Deadzone</span>
+        </div>
+        <div class="slider-row">
+          <span class="track" style="--p:20.0"><span class="fill"></span><span class="knob"></span></span>
+          <span class="s-val">1.00</span>
+          <span class="s-label">Response curve</span>
+        </div>
+        <div class="slider-row">
+          <span class="track" style="--p:33.3"><span class="fill"></span><span class="knob"></span></span>
+          <span class="s-val">10.0</span>
+          <span class="s-label">Ramp</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="statusbar">
+    <span class="dot ok"></span>
+    <span>Capture running · 250 Hz · 2 device(s) grabbed · 12480 ticks</span>
+  </footer>
+</div>
+</body>
+</html>

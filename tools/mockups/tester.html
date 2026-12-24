@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WuWa Bridge — Controller Tester (UI preview mockup)</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="body-tester">
+<div class="app">
+  <header class="topbar">
+    <span class="title">WuWa Bridge</span>
+    <span class="sub">keyboard + mouse → virtual Xbox gamepad → scrcpy UHID</span>
+    <div class="top-pills">
+      <span class="pill ok">scrcpy running</span>
+      <span class="pill ok">Capture running</span>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <nav class="nav">
+        <span class="nav-item">Dashboard</span>
+        <span class="nav-item">Controls</span>
+        <span class="nav-item">Mouse</span>
+        <span class="nav-item">Movement</span>
+        <span class="nav-item sel">Controller Tester</span>
+        <span class="nav-item">Logs &amp; Diagnostics</span>
+      </nav>
+      <div class="side-hints">
+        <span>Devices are grabbed only while capture runs.</span>
+        <span>Pause / resume input: CTRL+ALT+P</span>
+        <span>Emergency release: CTRL+ALT+X</span>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="page-head">
+        <h1>Controller Tester</h1>
+        <p>Shows what SDL3 sees, independent of scrcpy. Start capture to create the virtual gamepad, then check that it appears here as a standard gamepad.</p>
+      </div>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">SDL3 devices</h2>
+          <div class="card-actions">
+            <span class="btn sm">Close test</span>
+            <span class="btn sm">Refresh</span>
+          </div>
+        </div>
+        <div class="tester-row">
+          <span class="dot ok"></span>
+          <span class="jname">WuWa Bridge Virtual Gamepad</span>
+          <span class="pill ok">xbox360</span>
+          <span class="pill accent">virtual gamepad</span>
+          <span class="jid">id 0 · 03000000575709000000000000000000</span>
+          <span class="btn sm">Close</span>
+        </div>
+        <p class="mapping">03000000575709000000000000000000,WuWa Bridge Virtual Gamepad,a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b8,leftshoulder:b4,leftstick:b9,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b10,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b2,y:b3,platform:Linux,</p>
+      </section>
+
+      <section class="card" style="margin-top:10px">
+        <h2 class="card-title">Live input</h2>
+        <p class="live-name">Microsoft X-Box 360 pad — xbox360</p>
+
+        <div class="axis-row">
+          <span class="axis-name">LX</span>
+          <span class="axis-track"><span class="fill" style="left:105px;width:56.6px"></span><span class="mid"></span></span>
+          <span class="axis-val"> 18000</span>
+        </div>
+        <div class="axis-row">
+          <span class="axis-name">LY</span>
+          <span class="axis-track"><span class="fill" style="left:76.7px;width:28.3px"></span><span class="mid"></span></span>
+          <span class="axis-val"> -9000</span>
+        </div>
+        <div class="axis-row">
+          <span class="axis-name">RX</span>
+          <span class="axis-track"><span class="fill" style="left:92.4px;width:12.6px"></span><span class="mid"></span></span>
+          <span class="axis-val"> -4000</span>
+        </div>
+        <div class="axis-row">
+          <span class="axis-name">RY</span>
+          <span class="axis-track"><span class="fill" style="left:105px;width:18.9px"></span><span class="mid"></span></span>
+          <span class="axis-val">  6000</span>
+        </div>
+        <div class="axis-row">
+          <span class="axis-name">LT</span>
+          <span class="axis-track"><span class="mid"></span></span>
+          <span class="axis-val">     0</span>
+        </div>
+        <div class="axis-row">
+          <span class="axis-name">RT</span>
+          <span class="axis-track"><span class="fill" style="left:2px;width:75.4px"></span></span>
+          <span class="axis-val"> 12000</span>
+        </div>
+
+        <div class="tester-buttons">
+          <span class="bpill on">A</span>
+          <span class="bpill">B</span>
+          <span class="bpill">X</span>
+          <span class="bpill">Y</span>
+          <span class="bpill">Back</span>
+          <span class="bpill">Guide</span>
+          <span class="bpill">Start</span>
+          <span class="bpill">L3</span>
+          <span class="bpill">R3</span>
+          <span class="bpill">LB</span>
+          <span class="bpill">RB</span>
+          <span class="bpill">D-Up</span>
+          <span class="bpill">D-Down</span>
+          <span class="bpill">D-Left</span>
+          <span class="bpill">D-Right</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="statusbar">
+    <span class="dot ok"></span>
+    <span>Capture running · 250 Hz · 2 device(s) grabbed · 12480 ticks</span>
+  </footer>
+</div>
+</body>
+</html>

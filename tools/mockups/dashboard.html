@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WuWa Bridge — Dashboard (UI preview mockup)</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="body-dashboard">
+<div class="app">
+  <header class="topbar">
+    <span class="title">WuWa Bridge</span>
+    <span class="sub">keyboard + mouse → virtual Xbox gamepad → scrcpy UHID</span>
+    <div class="top-pills">
+      <span class="pill ok">scrcpy running</span>
+      <span class="pill ok">Capture running</span>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <nav class="nav">
+        <span class="nav-item sel">Dashboard</span>
+        <span class="nav-item">Controls</span>
+        <span class="nav-item">Mouse</span>
+        <span class="nav-item">Movement</span>
+        <span class="nav-item">Controller Tester</span>
+        <span class="nav-item">Logs &amp; Diagnostics</span>
+      </nav>
+      <div class="side-hints">
+        <span>Devices are grabbed only while capture runs.</span>
+        <span>Pause / resume input: CTRL+ALT+P</span>
+        <span>Emergency release: CTRL+ALT+X</span>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="page-head">
+        <h1>Dashboard</h1>
+        <p>Status of the input pipeline and the phone connection.</p>
+      </div>
+
+      <section class="card">
+        <h2 class="card-title">Quick start</h2>
+        <p>1. Pick your keyboard and mouse (or touchpad) under Input devices, then press Start capture. Input is grabbed exclusively: the desktop stops receiving it. Hold CTRL+ALT+P to pause and release input while capture keeps running; press CTRL+ALT+P again (or click Resume capture) to grab again. CTRL+ALT+X stops capture.</p>
+        <p>2. Connect the phone with USB debugging enabled and accept the debugging prompt. It appears under Android device.</p>
+        <p>3. Press Launch scrcpy (if your only mouse/keyboard is grabbed, pause with CTRL+ALT+P first). The virtual gamepad mapping is exported to scrcpy through SDL_GAMECONTROLLERCONFIG and arrives on Android as a UHID controller.</p>
+        <p>4. In Wuthering Waves switch Settings → Controls to Controller. Use the Controller Tester page to confirm SDL3 sees the pad.</p>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Pipeline status</h2>
+        <div class="status-row"><span class="dot ok"></span><span class="status-label">Virtual gamepad (uinput)</span><span class="ok">active — WuWa Bridge Virtual Gamepad at /dev/input/event7</span></div>
+        <div class="status-row"><span class="dot ok"></span><span class="status-label">Input devices</span><span class="ok">3 keyboard/mouse/touchpad device(s) readable</span></div>
+        <div class="status-row"><span class="dot ok"></span><span class="status-label">SDL3 detection</span><span class="ok">detected as xbox360 gamepad "Microsoft X-Box 360 pad"</span></div>
+        <div class="status-row"><span class="dot ok"></span><span class="status-label">scrcpy</span><span class="ok">5.0.1 — /run/current-system/sw/bin/scrcpy</span></div>
+        <div class="status-row"><span class="dot ok"></span><span class="status-label">adb</span><span class="ok">1.0.41 — /run/current-system/sw/bin/adb</span></div>
+        <div class="status-row"><span class="dot ok"></span><span class="status-label">Android device</span><span class="ok">Pixel 8 · 38201FDH3004LG · device</span></div>
+        <div class="btn-row">
+          <span class="btn">Re-probe tools &amp; devices</span>
+          <span class="btn">Rescan input devices</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Input capture</h2>
+        <p>Capture grabs the selected devices exclusively (EVIOCGRAB), translates input every tick and drives the virtual gamepad. Keyboard, mouse and touchpad are unusable by other apps until you pause with CTRL+ALT+P (input released to the desktop while capture and scrcpy stay alive), stop, press CTRL+ALT+X, or the app exits.</p>
+        <p class="warn">Input is grabbed — the desktop will not see your keyboard/mouse/touchpad. To click Launch scrcpy or adjust settings, press CTRL+ALT+P to release input (pause), then click Resume capture or press it again.</p>
+        <div class="control-row">
+          <span class="btn danger lg">Stop capture</span>
+          <div class="slider-row grow dis">
+            <span class="track" style="--p:44.4"><span class="fill"></span><span class="knob"></span></span>
+            <span class="s-val">250</span>
+            <span class="s-label">Update rate</span>
+          </div>
+        </div>
+        <p class="mt8">Grabbed: event3, event6</p>
+        <p>Measured 250 Hz · 12480 ticks · pause CTRL+ALT+P · emergency CTRL+ALT+X</p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Input devices</h2>
+          <div class="card-actions">
+            <span class="btn sm dis">Select readable</span>
+            <span class="btn sm dis">Clear</span>
+          </div>
+        </div>
+        <div class="device-row">
+          <span class="cbx dis"><span class="cb on">✓</span></span>
+          <span class="device-name">AT Translated Set 2 keyboard</span>
+          <span class="pill accent">keyboard</span>
+          <span class="event">event3</span>
+        </div>
+        <div class="device-row">
+          <span class="cbx dis"><span class="cb on">✓</span></span>
+          <span class="device-name">Logitech MX Master 3S</span>
+          <span class="pill accent">mouse</span>
+          <span class="event">event6</span>
+        </div>
+        <div class="device-row">
+          <span class="cbx dis"><span class="cb"></span></span>
+          <span class="device-name">SYNA30BD:00 06CB:CE08 Touchpad</span>
+          <span class="pill dim">touchpad</span>
+          <span class="event">event10</span>
+        </div>
+        <p class="device-note">Virtual devices are never offered as capture sources.<br>Stop capture to change the device selection.</p>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">scrcpy → Android</h2>
+        <div class="status-row"><span class="dot ok"></span><span class="status-label">scrcpy process</span><span class="ok">running (pid 48213)</span></div>
+        <div class="control-row">
+          <span class="lbl dim" style="font-size:12.5px">Android device</span>
+          <span class="combo" style="min-width:300px">Pixel 8 — 38201FDH3004LG (device)<span class="chev">▾</span></span>
+          <span class="btn">Refresh</span>
+        </div>
+        <div class="control-row">
+          <span class="cbx"><span class="cb on">✓</span><span>Fullscreen</span></span>
+          <div class="slider-row grow dis">
+            <span class="track" style="--p:34.9"><span class="fill"></span><span class="knob"></span></span>
+            <span class="s-val">60</span>
+            <span class="s-label">Max FPS</span>
+          </div>
+        </div>
+        <div class="btn-row">
+          <span class="btn danger lg">Stop scrcpy</span>
+        </div>
+        <p class="command-line">Flags: /run/current-system/sw/bin/scrcpy --gamepad=uhid --keyboard=disabled --mouse=disabled --max-fps=60 --fullscreen --serial=38201FDH3004LG</p>
+        <p class="device-note">The virtual gamepad mapping is exported through SDL_GAMECONTROLLERCONFIG; keyboard and mouse forwarding are disabled because the app translates them itself.</p>
+      </section>
+    </main>
+  </div>
+
+  <footer class="statusbar">
+    <span class="dot ok"></span>
+    <span>Capture running · 250 Hz · 2 device(s) grabbed · 12480 ticks</span>
+  </footer>
+</div>
+</body>
+</html>

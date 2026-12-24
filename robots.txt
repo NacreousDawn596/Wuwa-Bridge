@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nacreousdawn596.github.io/Wuwa-Bridge/sitemap.xml

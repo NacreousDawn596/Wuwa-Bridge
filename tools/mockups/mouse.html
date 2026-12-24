@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WuWa Bridge — Mouse (UI preview mockup)</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="body-mouse">
+<div class="app">
+  <header class="topbar">
+    <span class="title">WuWa Bridge</span>
+    <span class="sub">keyboard + mouse → virtual Xbox gamepad → scrcpy UHID</span>
+    <div class="top-pills">
+      <span class="pill ok">scrcpy running</span>
+      <span class="pill ok">Capture running</span>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <nav class="nav">
+        <span class="nav-item">Dashboard</span>
+        <span class="nav-item">Controls</span>
+        <span class="nav-item sel">Mouse</span>
+        <span class="nav-item">Movement</span>
+        <span class="nav-item">Controller Tester</span>
+        <span class="nav-item">Logs &amp; Diagnostics</span>
+      </nav>
+      <div class="side-hints">
+        <span>Devices are grabbed only while capture runs.</span>
+        <span>Pause / resume input: CTRL+ALT+P</span>
+        <span>Emergency release: CTRL+ALT+X</span>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="page-head">
+        <h1>Mouse</h1>
+        <p>Mouse / touchpad motion drives the right stick like a velocity — move to aim, stop and it recenters.</p>
+      </div>
+
+      <div class="cols2">
+        <section class="card">
+          <h2 class="card-title">Right stick tuning</h2>
+          <div class="slider-row">
+            <span class="track" style="--p:18.4"><span class="fill"></span><span class="knob"></span></span>
+            <span class="s-val">0.010</span>
+            <span class="s-label">Horizontal sensitivity</span>
+          </div>
+          <div class="slider-row">
+            <span class="track" style="--p:18.4"><span class="fill"></span><span class="knob"></span></span>
+            <span class="s-val">0.010</span>
+            <span class="s-label">Vertical sensitivity</span>
+          </div>
+          <div class="slider-row">
+            <span class="track" style="--p:31.0"><span class="fill"></span><span class="knob"></span></span>
+            <span class="s-val">1.00</span>
+            <span class="s-label">Multiplier</span>
+          </div>
+          <div class="slider-row">
+            <span class="track" style="--p:36.8"><span class="fill"></span><span class="knob"></span></span>
+            <span class="s-val">0.40</span>
+            <span class="s-label">Smoothing</span>
+          </div>
+          <div class="slider-row">
+            <span class="track" style="--p:11.1"><span class="fill"></span><span class="knob"></span></span>
+            <span class="s-val">0.10</span>
+            <span class="s-label">Deadzone</span>
+          </div>
+          <div class="slider-row">
+            <span class="track" style="--p:20.0"><span class="fill"></span><span class="knob"></span></span>
+            <span class="s-val">1.00</span>
+            <span class="s-label">Response curve</span>
+          </div>
+          <div class="slider-row">
+            <span class="track" style="--p:100"><span class="fill"></span><span class="knob"></span></span>
+            <span class="s-val">1.00</span>
+            <span class="s-label">Max stick speed</span>
+          </div>
+          <div class="slider-row">
+            <span class="track" style="--p:35.0"><span class="fill"></span><span class="knob"></span></span>
+            <span class="s-val">14.0</span>
+            <span class="s-label">Decay rate</span>
+          </div>
+          <div class="check-row">
+            <span class="cbx"><span class="cb"></span><span>Invert X</span></span>
+            <span class="cbx"><span class="cb"></span><span>Invert Y</span></span>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">Live right stick</h2>
+          <div class="stickviz">
+            <div class="well"></div>
+            <div class="ring"></div>
+            <div class="h-line"></div>
+            <div class="v-line"></div>
+            <div class="vec" style="left:120px;top:113px;width:45.7px;transform:rotate(-23.2deg)"></div>
+            <div class="tip" style="left:153px;top:87px"></div>
+            <div class="cap">Right stick</div>
+          </div>
+          <p class="readout">X +0.42   Y -0.18   |v| 0.46</p>
+          <p class="tiny-cap">Live from the virtual gamepad.</p>
+        </section>
+      </div>
+
+      <section class="card">
+        <h2 class="card-title">How the mouse path works</h2>
+        <p>Motion is accumulated per tick in device counts and scaled by sensitivity × multiplier; X and Y can be inverted independently.</p>
+        <p>The result is clamped to the max stick speed, smoothed with an exponential moving average and shaped by the radial deadzone and response curve.</p>
+        <p>When the mouse rests, the stick decays back to neutral at the decay rate. This path is a velocity, not absolute positioning.</p>
+      </section>
+    </main>
+  </div>
+
+  <footer class="statusbar">
+    <span class="dot ok"></span>
+    <span>Capture running · 250 Hz · 2 device(s) grabbed · 12480 ticks</span>
+  </footer>
+</div>
+</body>
+</html>

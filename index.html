@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WuWa Bridge — keyboard &amp; mouse for Wuthering Waves on Android</title>
+  <meta name="description" content="Turn a Linux keyboard, mouse or touchpad into a virtual Xbox-style gamepad that scrcpy forwards to your Android phone. Play Wuthering Waves in Controller mode — no root, no daemon, no network, no macros.">
+  <meta name="theme-color" content="#050912">
+  <link rel="canonical" href="https://nacreousdawn596.github.io/Wuwa-Bridge/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="WuWa Bridge">
+  <meta property="og:title" content="WuWa Bridge — let the tide carry your controls.">
+  <meta property="og:description" content="Keyboard + mouse → virtual Xbox gamepad → scrcpy UHID → Wuthering Waves. A small, local Rust bridge for a Wayland Linux desktop.">
+  <meta property="og:url" content="https://nacreousdawn596.github.io/Wuwa-Bridge/">
+  <meta property="og:image" content="https://nacreousdawn596.github.io/Wuwa-Bridge/assets/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="WuWa Bridge — let the tide carry your controls.">
+  <meta name="twitter:description" content="Keyboard + mouse → virtual Xbox gamepad → scrcpy UHID → Wuthering Waves.">
+  <meta name="twitter:image" content="https://nacreousdawn596.github.io/Wuwa-Bridge/assets/img/og.png">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"></div>
+  <canvas id="stars" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <nav class="nav" aria-label="Primary">
+      <a class="brand" href="index.html" aria-label="WuWa Bridge — home">
+        <img src="assets/img/emblem.svg" alt="" width="40" height="40">
+        <span class="brand-text">
+          <span class="brand-name">WuWa <em>Bridge</em></span>
+          <span class="brand-tag">Tidal input relay</span>
+        </span>
+      </a>
+      <ul class="nav-links" id="primary-nav">
+        <li><a href="#flow">The flow</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#gallery">Previews</a></li>
+        <li><a href="#controls">Controls</a></li>
+        <li><a href="docs.html">Docs</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li class="nav-github"><a href="https://github.com/NacreousDawn596/Wuwa-Bridge" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></li>
+      </ul>
+      <div class="nav-actions">
+        <a class="nav-icon" href="https://github.com/NacreousDawn596/Wuwa-Bridge" target="_blank" rel="noopener" aria-label="WuWa Bridge on GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+        </a>
+        <a class="btn btn-primary btn-sm nav-cta" href="#start">Get started <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="hero-coord" aria-hidden="true">Tidal resonance · WuWa Bridge · Field note 01</p>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow fade-up">Keyboard + mouse → Android controller</p>
+          <h1 id="hero-title">
+            <span class="line thin fade-up" style="--d:70ms">Let the tide</span>
+            <span class="line fade-up" style="--d:150ms">carry your</span>
+            <span class="line fade-up" style="--d:230ms"><em>controls.</em></span>
+          </h1>
+          <p class="hero-lede fade-up" style="--d:310ms">WuWa Bridge turns your Linux keyboard, mouse or touchpad into a virtual Xbox-style gamepad that <strong>scrcpy forwards to your Android phone</strong> as a USB HID controller. <strong>Wuthering Waves</strong> picks it up in Controller mode — no root, no daemon, no network, no macros.</p>
+          <div class="hero-actions fade-up" style="--d:380ms">
+            <a class="btn btn-primary" href="#start">Start the crossing <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="btn btn-ghost" href="#gallery">Preview the interface</a>
+          </div>
+          <ul class="hero-meta fade-up" style="--d:440ms" aria-label="Project facts">
+            <li>Rust · eframe/egui</li>
+            <li>Wayland only</li>
+            <li>Nix flake included</li>
+            <li>MIT licensed</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual fade-up" style="--d:320ms">
+          <div class="resonance" aria-hidden="true">
+            <span class="ring ring-1"></span>
+            <span class="ring ring-2"></span>
+            <span class="ring ring-3"></span>
+            <span class="ring ring-4"></span>
+            <span class="orbit orbit-a"><span class="satellite"></span></span>
+            <span class="orbit orbit-b"><span class="satellite gold"></span></span>
+            <div class="orb">
+              <img src="assets/img/emblem.svg" alt="" width="207" height="207">
+            </div>
+            <span class="ring-label l1">evdev</span>
+            <span class="ring-label l2">uinput</span>
+            <span class="ring-label l3">SDL3</span>
+            <span class="ring-label l4">UHID</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-waves" aria-hidden="true">
+        <svg viewBox="0 0 1440 160" preserveAspectRatio="none" focusable="false">
+          <defs>
+            <linearGradient id="hero-wave-fill" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#7fe3f5" stop-opacity="0"/>
+              <stop offset=".3" stop-color="#7fe3f5" stop-opacity=".18"/>
+              <stop offset=".62" stop-color="#55d6c2" stop-opacity=".14"/>
+              <stop offset="1" stop-color="#e8cc96" stop-opacity=".18"/>
+            </linearGradient>
+            <linearGradient id="hero-wave-line" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#7fe3f5" stop-opacity=".1"/>
+              <stop offset=".5" stop-color="#7fe3f5" stop-opacity=".45"/>
+              <stop offset="1" stop-color="#e8cc96" stop-opacity=".45"/>
+            </linearGradient>
+          </defs>
+          <path d="M0,92 C150,44 286,134 438,104 C598,72 704,22 862,60 C1020,98 1124,144 1282,100 C1362,78 1404,72 1440,82 L1440,160 L0,160 Z" fill="url(#hero-wave-fill)"/>
+          <path d="M0,118 C176,84 300,142 480,118 C660,94 782,58 960,88 C1140,118 1262,152 1440,112" fill="none" stroke="url(#hero-wave-line)" stroke-width="1.2"/>
+          <path d="M0,136 C210,112 360,150 560,134 C760,118 900,92 1080,114 C1230,132 1340,142 1440,130" fill="none" stroke="rgba(232,204,150,.18)" stroke-width="1"/>
+        </svg>
+      </div>
+      <a class="scroll-cue" href="#flow" aria-label="Scroll to the signal path"><span>Descend</span></a>
+    </section>
+
+    <section class="stats" aria-label="WuWa Bridge at a glance">
+      <div class="container stats-grid">
+        <div class="stat reveal">
+          <span class="stat-value">17</span>
+          <span class="stat-unit">outputs</span>
+          <span class="stat-label">Buttons, triggers &amp; D-pad — all rebindable</span>
+        </div>
+        <div class="stat reveal" style="--d:80ms">
+          <span class="stat-value">250</span>
+          <span class="stat-unit">Hz default</span>
+          <span class="stat-label">Capture tick rate, tunable from 50–500</span>
+        </div>
+        <div class="stat reveal" style="--d:160ms">
+          <span class="stat-value">6</span>
+          <span class="stat-unit">focused pages</span>
+          <span class="stat-label">From Dashboard to Controller Tester</span>
+        </div>
+        <div class="stat reveal" style="--d:240ms">
+          <span class="stat-value">0</span>
+          <span class="stat-unit">daemons</span>
+          <span class="stat-label">No root at runtime · no network · no macros</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="flow" aria-labelledby="flow-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">01 — The signal path <em>· five stations</em></p>
+          <h2 id="flow-title">From keypress to the <em>resonance.</em></h2>
+          <p>Nothing leaves your machine. Raw input is captured through evdev, translated into gamepad state, written to a virtual uinput pad and handed to scrcpy as a UHID controller for the phone.</p>
+        </div>
+
+        <div class="pipeline">
+          <article class="pipe-step reveal">
+            <span class="pipe-num">01</span>
+            <span class="pipe-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="11" rx="2"/><path d="M7 11h.01M11 11h.01M15 11h.01M8 15h8"/></svg>
+            </span>
+            <h3>Physical input</h3>
+            <p>Keyboard, mouse or touchpad, read from <code>/dev/input/event*</code> and held with <code>EVIOCGRAB</code> only while capture runs.</p>
+          </article>
+
+          <article class="pipe-step reveal" style="--d:80ms">
+            <span class="pipe-num">02</span>
+            <span class="pipe-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+            </span>
+            <h3>Translator</h3>
+            <p>WASD becomes the left stick; pointer motion drives the right stick with deadzone, curve, smoothing and decay. Bindings become buttons.</p>
+          </article>
+
+          <article class="pipe-step reveal" style="--d:160ms">
+            <span class="pipe-num">03</span>
+            <span class="pipe-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h10a4 4 0 0 1 4 4l-1 4a2 2 0 0 1-3.2 1L15 15H9l-1.8 2A2 2 0 0 1 4 16l-1-4a4 4 0 0 1 4-4Z"/><path d="M8 12h3M9.5 10.5v3M15.5 11h.01M17.5 13h.01"/></svg>
+            </span>
+            <h3>Virtual gamepad</h3>
+            <p>An Xbox-style pad on <code>/dev/uinput</code> — 13 buttons, 8 axes, 17 logical outputs — detected by SDL3 as a standard gamepad.</p>
+          </article>
+
+          <article class="pipe-step reveal" style="--d:240ms">
+            <span class="pipe-num">04</span>
+            <span class="pipe-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="9" height="18" rx="2"/><path d="M11 18h3M20 8a6 6 0 0 1 0 8M17.5 10a3 3 0 0 1 0 4"/></svg>
+            </span>
+            <h3>scrcpy → Android</h3>
+            <p><code>--gamepad=uhid</code> forwards the pad over USB as a real HID controller. <code>--keyboard=disabled</code> and <code>--mouse=disabled</code> keep raw input off the phone.</p>
+          </article>
+
+          <article class="pipe-step reveal" style="--d:320ms">
+            <span class="pipe-num">05</span>
+            <span class="pipe-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 6.2L20.5 11l-5.4 4 1.8 6.3L12 17.6 7.1 21.3l1.8-6.3L3.5 11l6.3-1.8z"/></svg>
+            </span>
+            <h3>Wuthering Waves</h3>
+            <p>Android mounts the UHID controller. On first input, switch the game to <strong>Controller mode</strong> — tap Confirm on the prompt, or pick it in Settings → Controls.</p>
+          </article>
+        </div>
+
+        <div class="flag-bar reveal">
+          <span class="flag-label">scrcpy flags</span>
+          <code>--gamepad=uhid --keyboard=disabled --mouse=disabled --max-fps=60 <span class="cmt">[--fullscreen] [--serial=…]</span></code>
+          <span class="cmt">only flags the installed scrcpy supports are passed</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features" aria-labelledby="features-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">02 — Built for the tide <em>· what's inside</em></p>
+          <h2 id="features-title">Small app, <em>deep current.</em></h2>
+          <p>A local Rust worker, six calm pages of UI, and a healthy respect for your desktop. Everything here ships in the current alpha.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature reveal">
+            <span class="feature-num">01</span>
+            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg></span>
+            <h3>Keyboard + mouse, reborn</h3>
+            <p>WASD drives the left stick; mouse or touchpad motion is the right stick with radial deadzone, response curve, smoothing and decay. Diagonals are normalized, so W+D never exceeds full deflection.</p>
+          </article>
+
+          <article class="feature reveal" style="--d:60ms">
+            <span class="feature-num">02</span>
+            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span>
+            <h3>Every button, yours</h3>
+            <p>All 17 outputs — face buttons, bumpers, triggers, Back/Start/Guide, L3/R3 and the D-pad — are rebindable on a clickable Xbox-style diagram. Click-to-bind listens for the next key, mouse button or wheel step.</p>
+          </article>
+
+          <article class="feature reveal" style="--d:120ms">
+            <span class="feature-num">03</span>
+            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+            <h3>Capture only when active</h3>
+            <p>Exclusive <code>EVIOCGRAB</code> holds only the devices you tick, and only while capture runs. Stop, pause, disconnect, emergency release, window close or process death all let go cleanly.</p>
+          </article>
+
+          <article class="feature reveal">
+            <span class="feature-num">04</span>
+            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg></span>
+            <h3>Pause without losing the link</h3>
+            <p><kbd>CTRL</kbd> + <kbd>ALT</kbd> + <kbd>P</kbd> releases input to the desktop while capture, the virtual pad and scrcpy stay alive. Press it again — or click Resume capture — to re-grab.</p>
+          </article>
+
+          <article class="feature reveal" style="--d:60ms">
+            <span class="feature-num">05</span>
+            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 21 19H3z"/><path d="M12 9.5v4.5M12 16.5h.01"/></svg></span>
+            <h3>Emergency release</h3>
+            <p><kbd>CTRL</kbd> + <kbd>ALT</kbd> + <kbd>X</kbd> stops capture, ungrabs every device and neutralises the gamepad immediately. Both chords need <strong>Right Alt</strong>, and neither uses an F-key.</p>
+          </article>
+
+          <article class="feature reveal" style="--d:120ms">
+            <span class="feature-num">06</span>
+            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7c3-3 5 2 8-1s5 2 8-1M4 13c3-3 5 2 8-1s5 2 8-1M4 19c3-3 5 2 8-1s5 2 8-1"/></svg></span>
+            <h3>Local by design</h3>
+            <p>No root at runtime, no daemon, no network, no telemetry, no shell command building, no macros, no game memory access. Profiles are parsed as data and clamped — never executed.</p>
+          </article>
+
+          <article class="feature reveal">
+            <span class="feature-num">07</span>
+            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg></span>
+            <h3>Live telemetry</h3>
+            <p>Measured tick rate, grabbed device list, pipeline status and live stick visuals. Logs &amp; Diagnostics copies a full environment snapshot for a bug report — the log ring lives in memory only.</p>
+          </article>
+
+          <article class="feature reveal" style="--d:60ms">
+            <span class="feature-num">08</span>
+            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></svg></span>
+            <h3>Six focused pages</h3>
+            <p>Dashboard, Controls, Mouse, Movement, Controller Tester and Logs &amp; Diagnostics — each aimed at one job. The Controller Tester shows exactly what SDL3 sees, independent of scrcpy.</p>
+          </article>
+
+          <article class="feature reveal" style="--d:120ms">
+            <span class="feature-num">09</span>
+            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></span>
+            <h3>Profiles in TOML</h3>
+            <p>Readable profile files under <code>~/.config/wuwa-bridge/profiles/</code> (or <code>$XDG_CONFIG_HOME</code>). Create, save and delete per-game setups; changes apply live to a running capture.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="gallery" aria-labelledby="gallery-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">03 — Interface previews <em>· six pages</em></p>
+          <h2 id="gallery-title">A look at the <em>terminal.</em></h2>
+          <p>One quiet dark palette, six pages with room to breathe. Click any preview to open it larger and step through the set with the arrow keys.</p>
+        </div>
+
+        <div class="gallery">
+          <button class="shot wide reveal" type="button" data-full="assets/screenshots/dashboard.png" data-title="Dashboard" data-desc="Quick start, pipeline status, input capture, scrcpy → Android and the device checklist — all on one page." aria-label="Open larger preview: Dashboard">
+            <span class="shot-badge">UI preview</span>
+            <img src="assets/screenshots/dashboard.png" alt="Preview of the WuWa Bridge Dashboard showing pipeline status, quick start and input capture controls." width="1600" height="800" loading="lazy" decoding="async">
+            <span class="shot-overlay">
+              <span class="shot-text">
+                <strong>Dashboard</strong>
+                <span>Quick start, pipeline status, input capture, scrcpy → Android and the device checklist — all on one page.</span>
+              </span>
+              <span class="shot-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M20 15v5h-5"/></svg></span>
+            </span>
+          </button>
+
+          <button class="shot reveal" type="button" data-full="assets/screenshots/controls.png" data-title="Controls" data-desc="A clickable Xbox-style pad and a table of all 17 outputs. Click Bind, press a key, done — live, even mid-capture." aria-label="Open larger preview: Controls">
+            <span class="shot-badge">UI preview</span>
+            <img src="assets/screenshots/controls.png" alt="Preview of the WuWa Bridge Controls page with an Xbox-style controller diagram and button bindings table." width="1440" height="900" loading="lazy" decoding="async">
+            <span class="shot-overlay">
+              <span class="shot-text">
+                <strong>Controls</strong>
+                <span>Clickable Xbox-style pad and all 17 bindings. Click Bind, press a key, done.</span>
+              </span>
+              <span class="shot-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M20 15v5h-5"/></svg></span>
+            </span>
+          </button>
+
+          <button class="shot reveal" style="--d:70ms" type="button" data-full="assets/screenshots/mouse.png" data-title="Mouse" data-desc="Right-stick tuning beside a live stick visual — sensitivity, multiplier, smoothing, deadzone, curve, max speed and decay." aria-label="Open larger preview: Mouse">
+            <span class="shot-badge">UI preview</span>
+            <img src="assets/screenshots/mouse.png" alt="Preview of the WuWa Bridge Mouse page with right-stick tuning sliders and a live stick visual." width="1440" height="900" loading="lazy" decoding="async">
+            <span class="shot-overlay">
+              <span class="shot-text">
+                <strong>Mouse</strong>
+                <span>Right-stick tuning beside a live stick visual — every value of the camera path.</span>
+              </span>
+              <span class="shot-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M20 15v5h-5"/></svg></span>
+            </span>
+          </button>
+
+          <button class="shot reveal" type="button" data-full="assets/screenshots/movement.png" data-title="Movement" data-desc="Per-direction movement keys and left-stick tuning — sensitivity, deadzone, response curve and ramp." aria-label="Open larger preview: Movement">
+            <span class="shot-badge">UI preview</span>
+            <img src="assets/screenshots/movement.png" alt="Preview of the WuWa Bridge Movement page with movement key bindings, a live left stick and stick tuning." width="1440" height="900" loading="lazy" decoding="async">
+            <span class="shot-overlay">
+              <span class="shot-text">
+                <strong>Movement</strong>
+                <span>Per-direction keys and left-stick tuning — sensitivity, deadzone, curve and ramp.</span>
+              </span>
+              <span class="shot-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M20 15v5h-5"/></svg></span>
+            </span>
+          </button>
+
+          <button class="shot reveal" style="--d:70ms" type="button" data-full="assets/screenshots/tester.png" data-title="Controller Tester" data-desc="What SDL3 sees, independent of scrcpy: joystick list, gamepad identity and a live axis-and-button tester." aria-label="Open larger preview: Controller Tester">
+            <span class="shot-badge">UI preview</span>
+            <img src="assets/screenshots/tester.png" alt="Preview of the WuWa Bridge Controller Tester page listing SDL3 gamepads and showing live axes and buttons." width="1440" height="900" loading="lazy" decoding="async">
+            <span class="shot-overlay">
+              <span class="shot-text">
+                <strong>Controller Tester</strong>
+                <span>What SDL3 sees, independent of scrcpy — plus a live axis-and-button tester.</span>
+              </span>
+              <span class="shot-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M20 15v5h-5"/></svg></span>
+            </span>
+          </button>
+
+          <button class="shot wide reveal" type="button" data-full="assets/screenshots/logs.png" data-title="Logs &amp; Diagnostics" data-desc="A copyable environment snapshot and a coloured, in-memory application log — everything you need for a bug report." aria-label="Open larger preview: Logs and Diagnostics">
+            <span class="shot-badge">UI preview</span>
+            <img src="assets/screenshots/logs.png" alt="Preview of the WuWa Bridge Logs and Diagnostics page with a diagnostics snapshot and coloured application log." width="1600" height="800" loading="lazy" decoding="async">
+            <span class="shot-overlay">
+              <span class="shot-text">
+                <strong>Logs &amp; Diagnostics</strong>
+                <span>A copyable environment snapshot and a coloured, in-memory log — everything a bug report needs.</span>
+              </span>
+              <span class="shot-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M20 15v5h-5"/></svg></span>
+            </span>
+          </button>
+        </div>
+
+        <p class="gallery-note reveal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+          <span>These previews are rendered mockups drawn from the app's real palette, labels and page layout — not captures of a desktop session. Hardware verification status lives in the project's <a href="https://github.com/NacreousDawn596/Wuwa-Bridge/blob/master/docs/TESTING.md" target="_blank" rel="noopener">testing notes ↗</a>.</span>
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="start" aria-labelledby="start-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">04 — Quick start <em>· five minutes</em></p>
+          <h2 id="start-title">Cross the <em>soundless tide.</em></h2>
+          <p>You need a Wayland Linux desktop, a phone with USB debugging and scrcpy. NixOS gets a flake that supplies everything; other distributions build from source. The <a href="docs.html">docs</a> cover every detail.</p>
+        </div>
+
+        <div class="start-grid">
+          <div class="steps">
+            <div class="step reveal">
+              <h3>Clone the repository</h3>
+              <p>Grab the source and step into the project folder.</p>
+              <div class="code">
+                <div class="code-bar">
+                  <span class="code-title"><span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span> shell</span>
+                  <button class="copy-btn" type="button" aria-label="Copy commands"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span class="copy-label">Copy</span></button>
+                </div>
+                <pre><code><span class="prompt">$</span> git clone https://github.com/NacreousDawn596/Wuwa-Bridge.git
+<span class="prompt">$</span> cd Wuwa-Bridge</code></pre>
+              </div>
+            </div>
+
+            <div class="step reveal">
+              <h3>Enter the dev shell</h3>
+              <p>The flake supplies Rust, SDL3, scrcpy and adb in one shell. On another distribution, install the <a href="docs.html#requirements">build dependencies</a> — Debian, Fedora and Arch commands are in the docs.</p>
+              <div class="code">
+                <div class="code-bar">
+                  <span class="code-title"><span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span> nix · flake dev shell</span>
+                  <button class="copy-btn" type="button" aria-label="Copy commands"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span class="copy-label">Copy</span></button>
+                </div>
+                <pre><code><span class="prompt">$</span> nix develop
+<span class="cmt"># rustc, cargo, SDL3, scrcpy 5.0.1 and adb are now on PATH</span>
+<span class="prompt">$</span> cargo build          <span class="cmt"># or cargo run --bin wuwa-bridge</span></code></pre>
+              </div>
+            </div>
+
+            <div class="step reveal">
+              <h3>Grant seat access, once</h3>
+              <p>Let your logged-in seat user write <code>/dev/uinput</code> and read <code>/dev/input/event*</code>. Log out and back in afterwards. Never run the app with <code>sudo</code> — it is designed to be unprivileged.</p>
+              <div class="code">
+                <div class="code-bar">
+                  <span class="code-title"><span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span> udev · /etc/udev/rules.d/70-wuwa-bridge.rules</span>
+                  <button class="copy-btn" type="button" aria-label="Copy rules and commands"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span class="copy-label">Copy</span></button>
+                </div>
+                <pre><code><span class="k">KERNEL</span>=="uinput", <span class="k">SUBSYSTEM</span>=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"
+<span class="k">SUBSYSTEM</span>=="input", <span class="k">KERNEL</span>=="event*", TAG+="uaccess"
+
+<span class="prompt">$</span> echo uinput | sudo tee /etc/modules-load.d/uinput.conf
+<span class="prompt">$</span> sudo modprobe uinput &amp;&amp; sudo udevadm control --reload</code></pre>
+              </div>
+              <p class="note cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span><strong>On NixOS?</strong> Use <code>hardware.uinput.enable = true</code> plus a <code>services.udev.packages</code> rule named before systemd's <code>73-seat-late.rules</code> — the exact <code>configuration.nix</code> snippet is in the <a href="docs.html#permissions">docs</a>.</span></p>
+            </div>
+
+            <div class="step reveal">
+              <h3>Launch, capture, play</h3>
+              <p>Run the GUI, tick your keyboard and mouse or touchpad on the Dashboard, press <strong>Start capture</strong>, then <strong>Launch scrcpy</strong>. In Wuthering Waves, switch to Controller mode — the checklist beside this is the short version.</p>
+              <div class="code">
+                <div class="code-bar">
+                  <span class="code-title"><span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span> run</span>
+                  <button class="copy-btn" type="button" aria-label="Copy commands"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span class="copy-label">Copy</span></button>
+                </div>
+                <pre><code><span class="prompt">$</span> cargo run --bin wuwa-bridge
+<span class="cmt"># or: nix run .#   ·   nix build .# → ./result/bin/wuwa-bridge</span></code></pre>
+              </div>
+            </div>
+          </div>
+
+          <aside class="start-aside reveal" aria-label="First run checklist">
+            <div class="glass-card">
+              <p class="eyebrow">Field checklist</p>
+              <h3>First run, on the Dashboard</h3>
+              <p>The app walks the same path one card at a time — here is the short version.</p>
+              <ol class="run-list">
+                <li>
+                  <span class="run-title">Connect the phone</span>
+                  <span class="run-desc">USB debugging on; accept the RSA prompt. <code>adb devices</code> should list it as <code>device</code>.</span>
+                </li>
+                <li>
+                  <span class="run-title">Tick your devices</span>
+                  <span class="run-desc">Pick your keyboard, mouse or touchpad under <em>Input devices</em>. Virtual devices are never offered as sources.</span>
+                </li>
+                <li>
+                  <span class="run-title">Start capture</span>
+                  <span class="run-desc">The virtual gamepad appears and your selected devices are grabbed exclusively. The desktop stops seeing them.</span>
+                </li>
+                <li>
+                  <span class="run-title">Launch scrcpy</span>
+                  <span class="run-desc">Do this after capture is running — scrcpy enumerates gamepads when it starts. Pause first if the grabbed mouse can't reach the button.</span>
+                </li>
+                <li>
+                  <span class="run-title">Switch to Controller mode</span>
+                  <span class="run-desc">In Wuthering Waves: Settings → Controls → Controller, or tap <em>Confirm</em> on the “Switch Operation Mode — Controller detected” prompt. Tap the phone screen for that prompt.</span>
+                </li>
+              </ol>
+              <p class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Grabbed input stops reaching the desktop. Pause with <kbd>CTRL</kbd> + <kbd>ALT</kbd> + <kbd>P</kbd> to click around, then press it again or hit <strong>Resume capture</strong>. <kbd>CTRL</kbd> + <kbd>ALT</kbd> + <kbd>X</kbd> is the emergency release.</span></p>
+              <p class="card-link"><a href="docs.html#first-run">Walk through the full first run →</a></p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="controls" aria-labelledby="controls-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">05 — Chords &amp; bindings <em>· always in reach</em></p>
+          <h2 id="controls-title">Two chords. <em>Total control.</em></h2>
+          <p>The two-letter chords that release input safely, plus the default controller map. Both chords need <strong>Right Alt</strong> — Left Alt does not work.</p>
+        </div>
+
+        <div class="chord-deck">
+          <article class="chord-card reveal">
+            <div class="chord-label"><span>Pause / resume</span><span>toggles</span></div>
+            <div class="chord-keys" aria-label="Control, Alt, P">
+              <kbd>CTRL</kbd><span class="plus" aria-hidden="true">+</span>
+              <kbd>ALT</kbd><span class="plus" aria-hidden="true">+</span>
+              <kbd>P</kbd>
+            </div>
+            <h3 class="chord-title">Let the desktop breathe.</h3>
+            <p>Pause releases the grabs and neutralises the pad, while capture, the virtual gamepad and scrcpy keep running. Use the desktop, click Launch scrcpy, adjust a slider — then press the chord again or click <strong>Resume capture</strong>.</p>
+          </article>
+
+          <article class="chord-card gold reveal" style="--d:90ms">
+            <div class="chord-label"><span>Emergency release</span><span>stops capture</span></div>
+            <div class="chord-keys" aria-label="Control, Alt, X">
+              <kbd>CTRL</kbd><span class="plus" aria-hidden="true">+</span>
+              <kbd>ALT</kbd><span class="plus" aria-hidden="true">+</span>
+              <kbd>X</kbd>
+            </div>
+            <h3 class="chord-title">Cut the current.</h3>
+            <p>Stops capture, ungrabs every device and neutralises the virtual gamepad immediately. <strong>Stop capture</strong>, closing the window or the process exiting release everything too — a held key can't outlive the process.</p>
+          </article>
+        </div>
+
+        <div class="controls-split">
+          <div class="controls-notes reveal">
+            <p>Both chords use <strong>letter keys, not F-keys</strong>. <code>Ctrl+Alt+Fn</code> is handled by the kernel VT layer and switches to a TTY even while your devices are grabbed — so the chords are <code>P</code> and <code>X</code>.</p>
+            <h3>Released without a chord</h3>
+            <ul class="tick-list">
+              <li><strong>Stop capture</strong> on the Dashboard.</li>
+              <li>Unplugging or losing a grabbed device (hot-unplug is handled).</li>
+              <li>Closing the app window, or the process exiting — the kernel drops the grabs and the uinput device.</li>
+              <li>The pause chord, for as long as you stay paused.</li>
+              <li>The emergency chord, always.</li>
+            </ul>
+            <p class="note cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span><strong>Rebind without stopping.</strong> Click a control on the pad or a Bind button, then press the next key, mouse button or wheel step. Bindings apply live, even while capture runs.</span></p>
+          </div>
+
+          <div class="glass-card bind-card reveal" style="--d:80ms">
+            <h3>Default bindings</h3>
+            <p class="bind-sub">Profile “Wuthering Waves” — every row is rebindable.</p>
+            <div class="table-scroll">
+              <table class="bind-table">
+                <thead>
+                  <tr><th scope="col">Output</th><th scope="col">Default</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Movement (left stick)</td><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td></tr>
+                  <tr><td>Camera (right stick)</td><td>Mouse / touchpad motion</td></tr>
+                  <tr><td>A · B · X · Y</td><td><kbd>Space</kbd> · <kbd>E</kbd> · <kbd>Q</kbd> · <kbd>F</kbd></td></tr>
+                  <tr><td>LB · RB</td><td><kbd>1</kbd> · <kbd>2</kbd></td></tr>
+                  <tr><td>LT · RT</td><td><kbd>LeftShift</kbd> · <kbd>RightMouse</kbd></td></tr>
+                  <tr><td>Back · Start · Guide</td><td><kbd>Tab</kbd> · <kbd>Esc</kbd> · <kbd>3</kbd></td></tr>
+                  <tr><td>L3 · R3</td><td><kbd>C</kbd> · <kbd>V</kbd></td></tr>
+                  <tr><td>D-Pad</td><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> arrow keys</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="bind-foot">Touchpad: drag one finger to aim; a physical click is the mouse button. Desktop tap-to-click and two-finger scroll are libinput gestures and are not forwarded. <a href="docs.html#controls">Full controls reference</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta" aria-labelledby="cta-title">
+      <div class="container">
+        <div class="cta-inner reveal">
+          <p class="eyebrow">The water's fine</p>
+          <h2 id="cta-title">Ready to ride <em>the tide?</em></h2>
+          <p>From <code>git clone</code> to your first Controller-mode dodge roll in about five minutes. Read the guide, check the FAQ, or dive straight into the source.</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="docs.html">Open the getting-started guide <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="btn btn-ghost" href="faq.html">Read the FAQ</a>
+            <a class="btn btn-gold" href="https://github.com/NacreousDawn596/Wuwa-Bridge" target="_blank" rel="noopener">View on GitHub <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="index.html" aria-label="WuWa Bridge — home">
+            <img src="assets/img/emblem.svg" alt="" width="40" height="40">
+            <span class="brand-text">
+              <span class="brand-name">WuWa <em>Bridge</em></span>
+              <span class="brand-tag">Tidal input relay</span>
+            </span>
+          </a>
+          <p>Keyboard-and-mouse resonance for <em>Wuthering Waves</em> on Android — a local Rust bridge from evdev to a virtual Xbox pad, forwarded by scrcpy. No root, no daemon, no network.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="#flow">The signal path</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#gallery">Interface previews</a></li>
+            <li><a href="#controls">Chords &amp; controls</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Learn</h4>
+          <ul>
+            <li><a href="docs.html">Docs &amp; getting started</a></li>
+            <li><a href="docs.html#permissions">Permissions</a></li>
+            <li><a href="docs.html#troubleshooting">Troubleshooting</a></li>
+            <li><a href="faq.html">FAQ</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Project</h4>
+          <ul>
+            <li><a href="https://github.com/NacreousDawn596/Wuwa-Bridge" target="_blank" rel="noopener">GitHub repository ↗</a></li>
+            <li><a href="https://github.com/NacreousDawn596/Wuwa-Bridge/blob/master/README.md" target="_blank" rel="noopener">README ↗</a></li>
+            <li><a href="https://opensource.org/license/mit" target="_blank" rel="noopener">MIT license ↗</a></li>
+            <li><a href="https://github.com/NacreousDawn596/Wuwa-Bridge/blob/master/docs/TESTING.md" target="_blank" rel="noopener">Verification status ↗</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-legal">Unofficial fan project — not affiliated with, sponsored by, or endorsed by Kuro Games. <em>Wuthering Waves</em> and its marks belong to their respective owners. Use at your own risk.</p>
+        <p>MIT licensed · Built with Rust, egui &amp; scrcpy</p>
+      </div>
+    </div>
+    <div class="footer-watermark" aria-hidden="true">WuWa Bridge</div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Interface preview" aria-hidden="true">
+    <button class="lightbox-close" type="button" aria-label="Close preview">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <button class="lightbox-nav lightbox-prev" type="button" aria-label="Previous preview">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <figure class="lightbox-figure">
+      <img class="lightbox-img" alt="">
+      <figcaption class="lightbox-cap">
+        <span class="lightbox-text">
+          <span class="lightbox-title"></span>
+          <span class="lightbox-desc"></span>
+        </span>
+        <span class="lightbox-count"></span>
+      </figcaption>
+    </figure>
+    <button class="lightbox-nav lightbox-next" type="button" aria-label="Next preview">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+
+  <script src="assets/js/site.js" defer></script>
+</body>
+</html>

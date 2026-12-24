@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WuWa Bridge — Logs &amp; Diagnostics (UI preview mockup)</title>
+<link rel="stylesheet" href="app.css">
+<style>.body-logs .card { margin-bottom: 8px; }</style>
+</head>
+<body class="body-logs">
+<div class="app">
+  <header class="topbar">
+    <span class="title">WuWa Bridge</span>
+    <span class="sub">keyboard + mouse → virtual Xbox gamepad → scrcpy UHID</span>
+    <div class="top-pills">
+      <span class="pill ok">scrcpy running</span>
+      <span class="pill ok">Capture running</span>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <nav class="nav">
+        <span class="nav-item">Dashboard</span>
+        <span class="nav-item">Controls</span>
+        <span class="nav-item">Mouse</span>
+        <span class="nav-item">Movement</span>
+        <span class="nav-item">Controller Tester</span>
+        <span class="nav-item sel">Logs &amp; Diagnostics</span>
+      </nav>
+      <div class="side-hints">
+        <span>Devices are grabbed only while capture runs.</span>
+        <span>Pause / resume input: CTRL+ALT+P</span>
+        <span>Emergency release: CTRL+ALT+X</span>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="page-head">
+        <h1>Logs &amp; Diagnostics</h1>
+        <p>Everything the app reports, plus an environment snapshot. Copy either one into a bug report.</p>
+      </div>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Diagnostics</h2>
+          <div class="card-actions">
+            <span class="ok" style="font-size:11.5px">Copied to clipboard</span>
+            <span class="btn">Copy diagnostics</span>
+          </div>
+        </div>
+        <pre class="diag">WuWa Bridge diagnostics
+profile: Wuthering Waves (/home/nacreousdawn596/.config/wuwa-bridge/profiles/Wuthering Waves.toml)
+uinput: /dev/uinput is writable
+input devices: 13 discovered, 3 keyboard/mouse/touchpad candidate(s), 3 readable
+  virtual gamepad: WuWa Bridge Virtual Gamepad at /dev/input/event7
+capture: running, 250 Hz measured, 12480 ticks, grabbed: event3, event6 (configured tick 250 Hz)
+scrcpy: scrcpy 5.0.1 at /run/current-system/sw/bin/scrcpy
+scrcpy process: running
+sdl: 1 joystick(s)
+  - WuWa Bridge Virtual Gamepad | id 0 | guid 03000000575709000000000000000000 | is_gamepad=true | type xbox360 | name Microsoft X-Box 360 pad
+adb: adb 1.0.41 at /run/current-system/sw/bin/adb
+android devices: 38201FDH3004LG Pixel 8 (device)</pre>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Application log</h2>
+          <div class="card-actions">
+            <span class="faint" style="font-size:11.5px">12 lines</span>
+            <span class="btn">Clear</span>
+            <span class="btn">Copy log</span>
+          </div>
+        </div>
+        <div class="log-box">
+          <p class="log-line ok">WuWa Bridge started; profiles live in /home/nacreousdawn596/.config/wuwa-bridge/profiles</p>
+          <p class="log-line">found 13 input device(s); 3 readable candidate(s) preselected</p>
+          <p class="log-line">scrcpy 5.0.1 found at /run/current-system/sw/bin/scrcpy</p>
+          <p class="log-line">adb 1.0.41 found at /run/current-system/sw/bin/adb</p>
+          <p class="log-line">Android device 38201FDH3004LG · Pixel 8 · device</p>
+          <p class="log-line ok">capture started: 2 device(s), 250 Hz tick, EVIOCGRAB active</p>
+          <p class="log-line warn">capture paused: input devices released (CTRL+ALT+P); gamepad neutral, scrcpy stays connected (CTRL+ALT+P again or click Resume capture to grab again)</p>
+          <p class="log-line">capture resumed: input devices grabbed again</p>
+          <p class="log-line">launching scrcpy --gamepad=uhid --keyboard=disabled --mouse=disabled --max-fps=60 --fullscreen --serial=38201FDH3004LG</p>
+          <p class="log-line ok">bound A → Space</p>
+          <p class="log-line">controller tester opened SDL gamepad id 0 (Microsoft X-Box 360 pad)</p>
+          <p class="log-line ok">saved profile "Wuthering Waves" to /home/nacreousdawn596/.config/wuwa-bridge/profiles/Wuthering Waves.toml</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="statusbar">
+    <span class="dot ok"></span>
+    <span>Capture running · 250 Hz · 2 device(s) grabbed · 12480 ticks</span>
+  </footer>
+</div>
+</body>
+</html>

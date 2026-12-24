@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Docs &amp; getting started — WuWa Bridge</title>
+  <meta name="description" content="How to install WuWa Bridge, grant one-time input permissions, run the first capture, use the pause and emergency chords, tune profiles and diagnose problems on Wayland Linux.">
+  <meta name="theme-color" content="#050912">
+  <link rel="canonical" href="https://nacreousdawn596.github.io/Wuwa-Bridge/docs.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="WuWa Bridge">
+  <meta property="og:title" content="Docs &amp; getting started — WuWa Bridge">
+  <meta property="og:description" content="Requirements, permissions, install, first run, chords, profiles and troubleshooting for WuWa Bridge.">
+  <meta property="og:url" content="https://nacreousdawn596.github.io/Wuwa-Bridge/docs.html">
+  <meta property="og:image" content="https://nacreousdawn596.github.io/Wuwa-Bridge/assets/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Docs &amp; getting started — WuWa Bridge">
+  <meta name="twitter:description" content="Everything from permissions to the first controller prompt.">
+  <meta name="twitter:image" content="https://nacreousdawn596.github.io/Wuwa-Bridge/assets/img/og.png">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"></div>
+  <canvas id="stars" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <nav class="nav" aria-label="Primary">
+      <a class="brand" href="index.html" aria-label="WuWa Bridge — home">
+        <img src="assets/img/emblem.svg" alt="" width="40" height="40">
+        <span class="brand-text">
+          <span class="brand-name">WuWa <em>Bridge</em></span>
+          <span class="brand-tag">Tidal input relay</span>
+        </span>
+      </a>
+      <ul class="nav-links" id="primary-nav">
+        <li><a href="index.html#flow">The flow</a></li>
+        <li><a href="index.html#features">Features</a></li>
+        <li><a href="index.html#gallery">Previews</a></li>
+        <li><a href="index.html#controls">Controls</a></li>
+        <li><a href="docs.html" aria-current="page">Docs</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li class="nav-github"><a href="https://github.com/NacreousDawn596/Wuwa-Bridge" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></li>
+      </ul>
+      <div class="nav-actions">
+        <a class="nav-icon" href="https://github.com/NacreousDawn596/Wuwa-Bridge" target="_blank" rel="noopener" aria-label="WuWa Bridge on GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+        </a>
+        <a class="btn btn-primary btn-sm nav-cta" href="#install">Get started <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="page-hero" aria-labelledby="docs-title">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Docs</span>
+        </nav>
+        <p class="eyebrow">Field manual · getting started</p>
+        <h1 id="docs-title">Cross the <em>soundless tide.</em></h1>
+        <p>Everything between a keypress and <strong>Wuthering Waves</strong>: requirements, one-time seat permissions, installing and building, the first capture, the two chords that always work, profiles, diagnostics and the boundaries of what this tool touches.</p>
+        <ul class="page-chips" aria-label="At a glance">
+          <li>Wayland only</li>
+          <li>No root at runtime</li>
+          <li>Nix flake included</li>
+          <li>About five minutes</li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="container docs-layout">
+      <nav class="docs-toc" aria-label="On this page">
+        <h2>On this page</h2>
+        <ul>
+          <li><a href="#requirements">Requirements</a></li>
+          <li><a href="#permissions">Permissions</a></li>
+          <li><a href="#install">Install &amp; build</a></li>
+          <li><a href="#first-run">First run</a></li>
+          <li><a href="#controls">Controls &amp; chords</a></li>
+          <li><a href="#profiles">Profiles</a></li>
+          <li><a href="#cli">Diagnostics CLI</a></li>
+          <li><a href="#troubleshooting">Troubleshooting</a></li>
+          <li><a href="#safety">Safety &amp; boundaries</a></li>
+          <li><a href="#more">More documentation</a></li>
+        </ul>
+      </nav>
+
+      <article class="docs-article">
+        <!-- 01 Requirements ------------------------------------------------ -->
+        <section class="docs-section reveal" id="requirements">
+          <h2><span class="num">01</span> Requirements</h2>
+          <p>WuWa Bridge is a native desktop app for a <strong>Wayland Linux session</strong>, plus an Android phone mirrored by <code>scrcpy</code>. It runs as your normal user. Nothing about the game is modified or inspected.</p>
+
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="req-table">
+                <thead>
+                  <tr><th scope="col">Need</th><th scope="col">Why / notes</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Wayland Linux session</td>
+                    <td>The GUI uses eframe's Wayland backend. A pure X11 session is not supported.</td>
+                  </tr>
+                  <tr>
+                    <td>Write access to <code>/dev/uinput</code></td>
+                    <td>Creates the virtual Xbox-style gamepad. Granted by seat permissions, not by running as root.</td>
+                  </tr>
+                  <tr>
+                    <td>Read access to <code>/dev/input/event*</code></td>
+                    <td>Reads your keyboard, mouse or touchpad. Nodes your user cannot open are listed but flagged <em>not readable</em>.</td>
+                  </tr>
+                  <tr>
+                    <td>Rust 2021, a C linker and <code>pkg-config</code></td>
+                    <td>Needed to build from source. The Nix dev shell supplies them.</td>
+                  </tr>
+                  <tr>
+                    <td>SDL3 development files</td>
+                    <td>Detection and the Controller Tester use SDL3. The flake wires it up; elsewhere install the system package.</td>
+                  </tr>
+                  <tr>
+                    <td>Wayland, OpenGL (glvnd), fontconfig and freetype runtimes</td>
+                    <td>Linked by eframe/glow and the bundled fonts. The flake wrapper sets the library path.</td>
+                  </tr>
+                  <tr>
+                    <td><code>scrcpy</code> with <code>--gamepad=uhid</code></td>
+                    <td>Mirrors the phone and forwards the virtual pad as a USB HID device. Found on <code>PATH</code>; not bundled in the flake package.</td>
+                  </tr>
+                  <tr>
+                    <td><code>adb</code></td>
+                    <td>Lists Android devices and serials for the Dashboard. Found on <code>PATH</code>; not bundled in the flake package.</td>
+                  </tr>
+                  <tr>
+                    <td>Android phone with USB debugging</td>
+                    <td>With Wuthering Waves installed. Accept the RSA prompt on the phone when asked.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="callout cyan">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+            <p><strong>Not sure what your machine can see?</strong> Run <code>wuwa-probe devices</code> — it lists every input node with its type flags and readability, no root needed. The app's own Dashboard shows the same picture as pills and status rows.</p>
+          </div>
+        </section>
+
+        <!-- 02 Permissions -------------------------------------------------- -->
+        <section class="docs-section reveal" id="permissions">
+          <h2><span class="num">02</span> Permissions <em>— one-time</em></h2>
+          <p>Reading input devices and creating one uinput device are controlled by the kernel. Give your <strong>logged-in seat user</strong> access once with udev rules, then log out and back in so the seat ACL is applied.</p>
+
+          <h3>Generic Linux (udev)</h3>
+          <p>Create <code>/etc/udev/rules.d/70-wuwa-bridge.rules</code> containing:</p>
+          <div class="code">
+            <div class="code-bar">
+              <span class="code-title"><span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span> 70-wuwa-bridge.rules</span>
+              <button class="copy-btn" type="button" aria-label="Copy udev rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span class="copy-label">Copy</span></button>
+            </div>
+            <pre><code><span class="k">KERNEL</span>=="uinput", <span class="k">SUBSYSTEM</span>=="misc", <span class="k">TAG</span>+="uaccess", <span class="k">OPTIONS</span>+="static_node=uinput"
+<span class="k">SUBSYSTEM</span>=="input", <span class="k">KERNEL</span>=="event*", <span class="k">TAG</span>+="uaccess"</code></pre>
+          </div>
+          <p>Then make sure the module loads at boot and reload udev:</p>
+          <div class="code">
+            <div class="code-bar">
+              <span class="code-title"><span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span> shell</span>
+              <button class="copy-btn" type="button" aria-label="Copy commands"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span class="copy-label">Copy</span></button>
+            </div>
+            <pre><code><span class="prompt">$</span> echo uinput | sudo tee /etc/modules-load.d/uinput.conf
+<span class="prompt">$</span> sudo modprobe uinput &amp;&amp; sudo udevadm control --reload-rules
+<span class="prompt">$</span> sudo udevadm trigger --subsystem-match=input --subsystem-match=misc</code></pre>
+          </div>
+          <p><strong>Log out and back in.</strong> The <code>uaccess</code> tag becomes an ACL for the active seat user at login, so a reload alone may not reach your current session. If Steam already ships a rule that grants seat access to <code>uinput</code>, the first line may be redundant — the app reports whether <code>/dev/uinput</code> is writable either way.</p>
+
+          <h3>NixOS</h3>
+          <p>In <code>configuration.nix</code>, enable uinput and place the rule in <code>services.udev.packages</code> so it is numbered <strong>before</strong> systemd's <code>73-seat-late.rules</code>:</p>
+          <div class="code">
+            <div class="code-bar">
+              <span class="code-title"><span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span> configuration.nix</span>
+              <button class="copy-btn" type="button" aria-label="Copy configuration.nix snippet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span class="copy-label">Copy</span></button>
+            </div>
+            <pre><code>{
+  hardware.uinput.enable = true;
+  services.udev.packages = [
+    (pkgs.writeTextDir "lib/udev/rules.d/70-wuwa-bridge.rules" ''
+      KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"
+      SUBSYSTEM=="input", KERNEL=="event*", TAG+="uaccess"
+    '')
+  ];
+  environment.systemPackages = with pkgs; [ scrcpy android-tools ];
+}</code></pre>
+          </div>
+          <p>Apply with <code>sudo nixos-rebuild switch</code> and log out and back in. The <code>environment.systemPackages</code> part adds <code>scrcpy</code> and <code>adb</code> system-wide — the flake package itself does not bundle them.</p>
+
+          <div class="callout">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.8 19.5h18.4L12 3Z"/><path d="M12 9.5v4.5M12 17h.01"/></svg>
+            <p><strong>Why not <code>services.udev.extraRules</code>?</strong> It is installed as <code>99-local.rules</code>, after the <code>uaccess</code> builtin has already run, so a seat tag added there does not produce an ACL. A drop-in under <code>services.udev.packages</code> keeps the <code>70-</code> name. Alternatives — the <code>input</code>/<code>uinput</code> groups or a narrower rule — are covered in <a href="https://github.com/NacreousDawn596/Wuwa-Bridge/blob/master/docs/NIXOS_SETUP.md" target="_blank" rel="noopener">NixOS setup</a>.</p>
+          </div>
+
+          <div class="callout danger">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.8 19.5h18.4L12 3Z"/><path d="M12 9.5v4.5M12 17h.01"/></svg>
+            <p><strong>Never run the app with <code>sudo</code>, and never use <code>MODE="0666"</code>.</strong> Write access to <code>/dev/uinput</code> lets a process create input devices; <code>uaccess</code> limits that to the logged-in seat user. Prefer seat ACLs over broad groups, and keep the rules scoped to your machine.</p>
+          </div>
+
+          <h3>Check the grants</h3>
+          <div class="code">
+            <div class="code-bar">
+              <span class="code-title"><span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span> shell</span>
+              <button class="copy-btn" type="button" aria-label="Copy commands"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span class="copy-label">Copy</span></button>
+            </div>
+            <pre><code><span class="prompt">$</span> wuwa-probe devices          <span class="cmt"># input nodes and readability</span>
+<span class="prompt">$</span> wuwa-probe gamepad-selftest <span class="cmt"># create + verify /dev/uinput gamepad</span>
+<span class="prompt">$</span> wuwa-probe sdl selftest     <span class="cmt"># SDL3 sees it as a standard gamepad</span>
+<span class="prompt">$</span> wuwa-probe scrcpy probe     <span class="cmt"># scrcpy, adb, flags and the phone</span></code></pre>
+          </div>
+        </section>
+
+        <!-- 03 Install ------------------------------------------------------ -->
+        <section class="docs-section reveal" id="install">
+          <h2><span class="num">03</span> Install &amp; build</h2>
+
+          <h3>Nix flake (recommended)</h3>
+          <p>The flake supplies Rust, SDL3 and the runtime libraries, and its dev shell also provides <code>scrcpy</code> and <code>adb</code>.</p>
+          <div class="code">
+            <div class="code-bar">
+              <span class="code-title"><span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span> shell</span>
+              <button class="copy-btn" type="button" aria-label="Copy commands"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span class="copy-label">Copy</span></button>
+            </div>
+            <pre><code><span class="prompt">$</span> git clone https://github.com/NacreousDawn596/Wuwa-Bridge.git
+<span class="prompt">$</span> cd Wuwa-Bridge
+<span class="prompt">$</span> nix develop
+<span class="prompt">$</span> cargo build
+<span class="prompt">$</span> cargo test        <span class="cmt"># 50 unit tests — no devices or phone needed</span>
+<span class="prompt">$</span> cargo run --bin wuwa-bridge</code></pre>
+          </div>
+          <p>Or let Nix build and install the package itself:</p>
+          <div class="code">
+            <div class="code-bar">
+              <span class="code-title"><span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span> shell</span>
+              <button class="copy-btn" type="button" aria-label="Copy commands"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span class="copy-label">Copy</span></button>
+            </div>
+            <pre><code><span class="prompt">$</span> nix build .#            <span class="cmt"># ./result/bin/wuwa-bridge and ./result/bin/wuwa-probe</span>
+<span class="prompt">$</span> nix run .#              <span class="cmt"># build and launch directly</span>
+<span class="prompt">$</span> nix profile install .   <span class="cmt"># install into your profile</span></code></pre>
+          </div>
+          <p>The flake package does not bundle <code>scrcpy</code> or <code>adb</code> — both are looked up on <code>PATH</code>. The dev shell has them; for a system-wide install add <code>environment.systemPackages = [ scrcpy android-tools ]</code> or <code>nix profile install nixpkgs#scrcpy nixpkgs#android-tools</code>.</p>
+
+          <h3>Another distribution</h3>
+          <p>Install the build dependencies (SDL3 development files, Wayland, xkbcommon, OpenGL, fontconfig, freetype) plus <code>scrcpy</code> and <code>adb</code>. Examples from the project README:</p>
+          <div class="code">
+            <div class="code-bar">
+              <span class="code-title"><span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span> Debian / Ubuntu</span>
+              <button class="copy-btn" type="button" aria-label="Copy Debian dependencies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span class="copy-label">Copy</span></button>
+            </div>
+            <pre><code><span class="prompt">$</span> sudo apt install build-essential pkg-config libsdl3-dev libwayland-dev \
+    libxkbcommon-dev libglvnd-dev libfontconfig-dev libfreetype-dev scrcpy adb</code></pre>
+          </div>
+          <div class="code">
+            <div class="code-bar">
+              <span class="code-title"><span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span> Fedora</span>
+              <button class="copy-btn" type="button" aria-label="Copy Fedora dependencies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span class="copy-label">Copy</span></button>
+            </div>
+            <pre><code><span class="prompt">$</span> sudo dnf install gcc pkgconf-pkg-config SDL3-devel wayland-devel \
+    libxkbcommon-devel mesa-libGL-devel fontconfig-devel freetype-devel scrcpy android-tools</code></pre>
+          </div>
+          <div class="code">
+            <div class="code-bar">
+              <span class="code-title"><span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span> Arch</span>
+              <button class="copy-btn" type="button" aria-label="Copy Arch dependencies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span class="copy-label">Copy</span></button>
+            </div>
+            <pre><code><span class="prompt">$</span> sudo pacman -S --needed base-devel pkgconf sdl3 wayland libxkbcommon mesa fontconfig freetype2 scrcpy android-tools</code></pre>
+          </div>
+          <p>Then build and place both binaries on your <code>PATH</code>:</p>
+          <div class="code">
+            <div class="code-bar">
+              <span class="code-title"><span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span> shell</span>
+              <button class="copy-btn" type="button" aria-label="Copy commands"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span class="copy-label">Copy</span></button>
+            </div>
+            <pre><code><span class="prompt">$</span> cargo build --release
+<span class="prompt">$</span> install -Dm755 target/release/wuwa-bridge ~/.local/bin/wuwa-bridge
+<span class="prompt">$</span> install -Dm755 target/release/wuwa-probe ~/.local/bin/wuwa-probe</code></pre>
+          </div>
+        </section>
+
+        <!-- 04 First run ---------------------------------------------------- -->
+        <section class="docs-section reveal" id="first-run">
+          <h2><span class="num">04</span> First run, step by step</h2>
+          <p>The order matters in one place: <strong>start capture before launching scrcpy</strong>, because scrcpy enumerates gamepads when it starts.</p>
+
+          <ol class="run-steps">
+            <li>
+              <strong>Connect the phone.</strong> Enable developer options and USB debugging, plug it in over a data-capable cable and accept the RSA fingerprint prompt on the phone. Check that adb sees it as <code>authorized</code>.
+              <div class="code">
+                <div class="code-bar">
+                  <span class="code-title"><span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span> shell</span>
+                  <button class="copy-btn" type="button" aria-label="Copy command"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span class="copy-label">Copy</span></button>
+                </div>
+                <pre><code><span class="prompt">$</span> adb devices</code></pre>
+              </div>
+            </li>
+            <li>
+              <strong>Open the app and choose your devices.</strong> Launch <code>wuwa-bridge</code>. On the <strong>Dashboard</strong>, tick your keyboard and mouse or touchpad in the <em>Input devices</em> card. The virtual gamepad is never offered as a capture source. Then press <strong>Start capture</strong>: the selected devices are grabbed exclusively, so the desktop stops receiving them.
+            </li>
+            <li>
+              <strong>Launch scrcpy.</strong> With capture running, click <strong>Launch scrcpy</strong> in the <em>scrcpy → Android</em> card. The app passes fixed flags — <code>--gamepad=uhid --keyboard=disabled --mouse=disabled --max-fps=60</code>, plus <code>--fullscreen</code> if ticked and a serial when chosen. If your grabbed mouse cannot reach the button, press the pause chord, click <strong>Launch scrcpy</strong>, then press <strong>Resume capture</strong>.
+              <div class="callout cyan">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+                <p><strong>Pause, don't stop.</strong> Pausing releases your devices and neutralises the gamepad while keeping the virtual gamepad and scrcpy alive. Press <kbd>CTRL</kbd> + <kbd>ALT</kbd> + <kbd>P</kbd> again or click <strong>Resume capture</strong> to continue.</p>
+              </div>
+            </li>
+            <li>
+              <strong>Switch Wuthering Waves into Controller mode.</strong> On the phone, open <em>Settings → Controls → Controller</em>, or wait for the “Switch Operation Mode — Controller detected” prompt and tap <strong>Confirm on the phone screen</strong>. In testing, the prompt's buttons did not respond to the virtual pad; tapping the screen did. In-game controller input works normally after that.
+            </li>
+            <li>
+              <strong>Check it in the Controller Tester.</strong> Open the <strong>Controller Tester</strong> page and press <strong>Refresh</strong>. The virtual gamepad should be listed as a standard <em>Xbox 360</em> gamepad named <em>Microsoft X-Box 360 pad</em>. Move the mouse or press W and watch the live axes and buttons.
+            </li>
+          </ol>
+        </section>
+
+        <!-- 05 Controls ----------------------------------------------------- -->
+        <section class="docs-section reveal" id="controls">
+          <h2><span class="num">05</span> Controls &amp; chords</h2>
+          <p>Two chords are read from the captured device itself, so they work while the desktop is locked out of your keyboard. Both require the <strong>right Alt</strong> key; left Alt does not trigger them.</p>
+
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="keys-table">
+                <thead>
+                  <tr><th scope="col">Chord</th><th scope="col">What happens</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><kbd>CTRL</kbd> + <kbd>ALT</kbd> + <kbd>P</kbd></td>
+                    <td><strong>Pause / resume.</strong> First press releases every grabbed device, resets the translator and neutralises the virtual gamepad. The worker thread, virtual gamepad and scrcpy stay alive. Press it again — or click <strong>Resume capture</strong> — to grab the devices again.</td>
+                  </tr>
+                  <tr>
+                    <td><kbd>CTRL</kbd> + <kbd>ALT</kbd> + <kbd>X</kbd></td>
+                    <td><strong>Emergency release.</strong> Stops capture, ungrabs all devices and neutralises the gamepad, leaving your desktop free immediately.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <p><strong>Why letters, not F-keys?</strong> <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Fn</kbd> is consumed by the kernel's VT layer and switches to a TTY — even while your input devices are grabbed. Letter chords avoid that entirely.</p>
+
+          <h3>Released without a chord</h3>
+          <ul>
+            <li>Pressing <strong>Stop capture</strong> in the app.</li>
+            <li>A grabbed device being hot-unplugged — its state is cleared and capture stops if none remain.</li>
+            <li>Closing the window or the process exiting — the kernel releases the grab and destroys the virtual gamepad.</li>
+            <li>The pause chord and the emergency chord above.</li>
+          </ul>
+          <p>While paused, the app still reads events (without grabbing) so click-to-bind and the chords keep working, but nothing is translated and the gamepad stays neutral. The bottom status bar says so: <em>Capture paused — input released for the desktop; virtual gamepad neutral.</em></p>
+
+          <h3>Default bindings</h3>
+          <p>Profile <em>Wuthering Waves</em> — all 17 logical outputs are rebindable on the <strong>Controls</strong> page. Click a control on the pad or its <strong>Bind</strong> button, then press a key or mouse button. Bindings apply immediately, even while capture is running. The <strong>Reset</strong> button returns one row; <strong>Reset all</strong> restores the defaults.</p>
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="keys-table">
+                <thead>
+                  <tr><th scope="col">Control</th><th scope="col">Default binding</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Movement — left stick</td><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td></tr>
+                  <tr><td>Camera — right stick</td><td>Mouse / touchpad motion</td></tr>
+                  <tr><td>A</td><td><kbd>Space</kbd></td></tr>
+                  <tr><td>B</td><td><kbd>E</kbd></td></tr>
+                  <tr><td>X</td><td><kbd>Q</kbd></td></tr>
+                  <tr><td>Y</td><td><kbd>F</kbd></td></tr>
+                  <tr><td>LB · RB</td><td><kbd>1</kbd> · <kbd>2</kbd></td></tr>
+                  <tr><td>LT · RT</td><td><kbd>LeftShift</kbd> · <kbd>RightMouse</kbd></td></tr>
+                  <tr><td>Back · Start · Guide</td><td><kbd>Tab</kbd> · <kbd>Esc</kbd> · <kbd>3</kbd></td></tr>
+                  <tr><td>L3 · R3</td><td><kbd>C</kbd> · <kbd>V</kbd></td></tr>
+                  <tr><td>D-Pad</td><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> arrow keys</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p><strong>Touchpad:</strong> drag one finger to generate relative motion for the right stick — the same path as the mouse — and a physical click acts as a mouse button. Desktop gestures (tap-to-click, two-finger scroll, palm rejection) are libinput features, not raw events, so they are not forwarded. On a laptop, tick the event node flagged <code>touch=yes</code> in <code>wuwa-probe devices</code> rather than the extra HID mouse nodes some touchpads expose.</p>
+          <p><strong>Stick tuning:</strong> the <strong>Mouse</strong> page shapes the right stick — horizontal/vertical sensitivity, multiplier, smoothing, deadzone, response curve, max stick speed, decay rate, invert X/Y. The <strong>Movement</strong> page shapes the left stick — key sensitivity, deadzone, response curve and ramp. Both pages show a live stick visual fed by the virtual gamepad.</p>
+        </section>
+
+        <!-- 06 Profiles ----------------------------------------------------- -->
+        <section class="docs-section reveal" id="profiles">
+          <h2><span class="num">06</span> Profiles</h2>
+          <p>Profiles are plain TOML files in <code>$XDG_CONFIG_HOME/wuwa-bridge/profiles/</code> — by default <code>~/.config/wuwa-bridge/profiles/</code>. The first launch creates <code>Wuthering Waves.toml</code> with the default bindings and stick tuning. The selector on the Controls page switches, saves, creates and deletes profiles; changes apply to a running capture immediately.</p>
+          <ul>
+            <li>Files are <strong>parsed as data only</strong>. Values are clamped on load and on save, so a hand-edited file cannot push a deadzone past its range or smuggle in code.</li>
+            <li>A corrupt or unreadable profile is reported with its path rather than silently replaced.</li>
+            <li>Bindings map one key or mouse button to one gamepad output. There are no scripts, macros or recorded sequences.</li>
+            <li>To see the built-in default profile as TOML — handy as a template — run <code>wuwa-probe profile print</code>.</li>
+          </ul>
+        </section>
+
+        <!-- 07 CLI ---------------------------------------------------------- -->
+        <section class="docs-section reveal" id="cli">
+          <h2><span class="num">07</span> Diagnostics CLI</h2>
+          <p><code>wuwa-probe</code> ships next to the GUI binary and exercises the same paths without opening a window. Exit codes: <code>0</code> ok, <code>1</code> a check failed, <code>2</code> usage error, <code>3</code> blocked by permissions.</p>
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="req-table">
+                <thead>
+                  <tr><th scope="col">Command</th><th scope="col">What it tells you</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>wuwa-probe devices</code></td><td>Lists <code>/dev/input/event*</code> nodes from sysfs with name, vendor/product, type flags and readability. Needs no read access.</td></tr>
+                  <tr><td><code>wuwa-probe gamepad-selftest</code></td><td>Creates the uinput virtual gamepad, waits for its event node, verifies identity and capabilities, optionally emits a test pattern, then releases everything.</td></tr>
+                  <tr><td><code>wuwa-probe sdl list</code></td><td>Lists the joysticks SDL3 currently sees.</td></tr>
+                  <tr><td><code>wuwa-probe sdl selftest</code></td><td>Creates the gamepad, waits for SDL3 to see it, opens it as a gamepad and verifies every axis and button round-trips through the kernel. Add <code>--with-mapping</code> to register the explicit mapping first.</td></tr>
+                  <tr><td><code>wuwa-probe sdl watch</code></td><td>Live-prints SDL gamepad state changes — a controller tester in the terminal. <code>--seconds N</code> bounds the run.</td></tr>
+                  <tr><td><code>wuwa-probe mapping print</code></td><td>Prints the SDL GUID, mapping string and the <code>SDL_GAMECONTROLLERCONFIG</code> value the app uses.</td></tr>
+                  <tr><td><code>wuwa-probe mapping validate</code></td><td>Offline check that SDL3 accepts the mapping string for the virtual GUID.</td></tr>
+                  <tr><td><code>wuwa-probe scrcpy probe</code></td><td>Reports the scrcpy and adb found on <code>PATH</code>, supported flags, attached adb devices, and the exact arguments the app would launch scrcpy with.</td></tr>
+                  <tr><td><code>wuwa-probe profile print</code></td><td>Prints the built-in default control profile as TOML.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 08 Troubleshooting --------------------------------------------- -->
+        <section class="docs-section reveal" id="troubleshooting">
+          <h2><span class="num">08</span> If the tide stalls</h2>
+          <p>Start with the Dashboard's pipeline status and the <strong>Logs &amp; Diagnostics</strong> page — <strong>Copy diagnostics</strong> puts the environment snapshot on your clipboard. Then try these.</p>
+
+          <details class="accordion">
+            <summary>A device says “not readable”, or capture fails with Permission denied (EACCES)</summary>
+            <div class="accordion-body">
+              <p>The <code>70-wuwa-bridge.rules</code> ACL is not in effect for your session. Re-check the rule, reload udev, <strong>log out and back in</strong>, and confirm with <code>wuwa-probe devices</code> that the read column says <code>yes</code> for your keyboard, mouse and touchpad.</p>
+              <p>Also check that <code>/dev/uinput</code> exists and is writable — <code>hardware.uinput.enable = true</code> on NixOS loads the module.</p>
+            </div>
+          </details>
+          <details class="accordion">
+            <summary>My keyboard, mouse or touchpad stopped working on the desktop</summary>
+            <div class="accordion-body">
+              <p>That is the exclusive grab (<code>EVIOCGRAB</code>) doing its job: while capture runs, the selected devices belong to the app. Press <kbd>CTRL</kbd> + <kbd>ALT</kbd> + <kbd>P</kbd> to pause and release them — scrcpy and the gamepad stay alive — then press it again or click <strong>Resume capture</strong> to continue. <kbd>CTRL</kbd> + <kbd>ALT</kbd> + <kbd>X</kbd> stops capture and releases everything.</p>
+              <p>Keys on keyboards you did not tick are unaffected.</p>
+            </div>
+          </details>
+          <details class="accordion">
+            <summary>A chord switches to a TTY (or the old F-key combination did)</summary>
+            <div class="accordion-body">
+              <p>Use the letter chords: <kbd>LeftCtrl</kbd> + <kbd>RightAlt</kbd> + <kbd>P</kbd> and <kbd>LeftCtrl</kbd> + <kbd>RightAlt</kbd> + <kbd>X</kbd>. <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Fn</kbd> is handled by the kernel VT layer and switches TTY even while the keyboard is grabbed. Left Alt does not trigger either chord — it must be the right Alt key, all keys held together.</p>
+            </div>
+          </details>
+          <details class="accordion">
+            <summary>Capture stopped by itself, or keys seem stuck</summary>
+            <div class="accordion-body">
+              <p>A grabbed device may have been unplugged (the app drops it and stops if none remain), <code>/dev/uinput</code> stopped being writable, or the emergency chord fired. Read the app's last log lines on the <strong>Logs &amp; Diagnostics</strong> page.</p>
+              <p>Stopping capture neutralises the gamepad before ungrabbing. If the process is killed, the kernel closes the device and destroys the uinput gamepad, so a held key cannot survive. If the phone still looks stuck, stop and restart scrcpy to drop the UHID device on Android.</p>
+            </div>
+          </details>
+          <details class="accordion">
+            <summary>scrcpy is “not found”, too old, or the phone is unauthorized</summary>
+            <div class="accordion-body">
+              <p>Run <code>wuwa-probe scrcpy probe</code> in the same environment as the app: it prints the scrcpy and adb it finds and whether <code>--gamepad=uhid</code> is supported. Inside the repo, <code>nix develop</code> provides them; system-wide install <code>scrcpy</code> and <code>android-tools</code>.</p>
+              <p>If <code>adb devices</code> shows <code>unauthorized</code>, accept the RSA prompt on the phone — or revoke USB debugging authorizations and replug. <code>offline</code> usually clears after a replug or a different cable/port.</p>
+            </div>
+          </details>
+          <details class="accordion">
+            <summary>SDL3 does not list the virtual gamepad</summary>
+            <div class="accordion-body">
+              <p>The gamepad exists only while capture is running, so start capture first, then open <strong>Controller Tester</strong> and press <strong>Refresh</strong> — or run <code>wuwa-probe sdl list</code>. If it is still missing, <code>wuwa-probe gamepad-selftest</code> must pass first; fix <code>/dev/uinput</code> access if it does not. Remove stale <code>SDL_GAMECONTROLLERCONFIG</code> entries from your environment — the app sets its own for scrcpy only.</p>
+            </div>
+          </details>
+          <details class="accordion">
+            <summary>scrcpy runs, but Wuthering Waves ignores the virtual pad</summary>
+            <div class="accordion-body">
+              <p>Launch scrcpy <strong>after</strong> capture is running, so scrcpy enumerates the virtual gamepad. Check the scrcpy card's flag preview includes <code>--gamepad=uhid</code> — the app adds it automatically.</p>
+              <p>On the phone, switch the game to <strong>Controller mode</strong>: Settings → Controls → Controller, or tap <strong>Confirm</strong> on the “Switch Operation Mode — Controller detected” prompt (tap the phone screen itself; in testing its buttons ignored the virtual pad). Use the Controller Tester and Movement / Mouse live visuals to confirm the app side is producing input before looking downstream.</p>
+            </div>
+          </details>
+          <details class="accordion">
+            <summary>The touchpad does not move the camera</summary>
+            <div class="accordion-body">
+              <p>Make sure the touchpad's event node is ticked as a capture device — on a laptop that is the node shown as <code>touch=yes</code> in <code>wuwa-probe devices</code>. Then drag one finger across the pad while watching the <strong>Mouse</strong> page: only movement while a finger is down and physical clicks are read; taps, two-finger scrolls and desktop gestures are not.</p>
+              <p>If motion is tiny, lower the deadzone or raise sensitivity/multiplier on the Mouse page. The right stick is a velocity — it decays back to neutral when the mouse or finger rests, which is intended.</p>
+            </div>
+          </details>
+          <details class="accordion">
+            <summary>Anything else — how do I report it well?</summary>
+            <div class="accordion-body">
+              <p>Open <strong>Logs &amp; Diagnostics</strong> and use <strong>Copy diagnostics</strong> and <strong>Copy log</strong>; paste both into the report and describe the step that failed. From a terminal, the same probes live in <code>wuwa-probe</code>. The project's <a href="https://github.com/NacreousDawn596/Wuwa-Bridge/blob/master/docs/TROUBLESHOOTING.md" target="_blank" rel="noopener">troubleshooting document</a> goes into more depth.</p>
+            </div>
+          </details>
+        </section>
+
+        <!-- 09 Safety ------------------------------------------------------- -->
+        <section class="docs-section reveal" id="safety">
+          <h2><span class="num">09</span> Safety &amp; boundaries</h2>
+          <ul>
+            <li><strong>Never run as root.</strong> The app is designed for an unprivileged user with seat access to <code>/dev/uinput</code> and <code>/dev/input/event*</code>.</li>
+            <li><strong>Input permissions are broad.</strong> Prefer <code>uaccess</code> ACLs for the active seat over broad groups or world-writable nodes; uinput write access lets a process create input devices.</li>
+            <li><strong>Exclusive grabs are deliberate.</strong> Selected devices are hidden from the desktop while capture runs. Pause, emergency release, Stop capture, unplugging and process exit all let go.</li>
+            <li><strong>ADB is a trust boundary.</strong> An authorized phone is trusted for debugging; use cables and machines you trust.</li>
+            <li><strong>scrcpy is third-party software</strong> found on <code>PATH</code>. It is launched with fixed arguments and with <code>--keyboard=disabled --mouse=disabled</code>, so raw keyboard and mouse input is not forwarded to the phone unless you run scrcpy yourself without those flags.</li>
+            <li><strong>Local by design.</strong> No network access, no telemetry, no game memory reading, no macros or scripts. The only files written are profile TOMLs in your config directory.</li>
+            <li><strong>Game rules are yours to check.</strong> WuWa Bridge does not bypass anti-cheat or alter the game; it presents a standard virtual controller. Third-party input tools can still be against a game's terms of service — use at your own risk.</li>
+          </ul>
+          <div class="callout">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.8 19.5h18.4L12 3Z"/><path d="M12 9.5v4.5M12 17h.01"/></svg>
+            <p><strong>Unofficial fan project.</strong> Not affiliated with, sponsored by, or endorsed by Kuro Games. <em>Wuthering Waves</em> and its marks belong to their respective owners.</p>
+          </div>
+        </section>
+
+        <!-- 10 More docs ---------------------------------------------------- -->
+        <section class="docs-section reveal" id="more">
+          <h2><span class="num">10</span> More documentation</h2>
+          <p>The repository keeps the full technical notes. These open on GitHub, on the <code>master</code> branch.</p>
+          <div class="docs-more">
+            <a class="doc-link" href="https://github.com/NacreousDawn596/Wuwa-Bridge/blob/master/README.md" target="_blank" rel="noopener">
+              <span class="ext">README ↗</span>
+              <strong>Project README</strong>
+              <span>Overview, requirements, security notes and the complete command reference.</span>
+            </a>
+            <a class="doc-link" href="https://github.com/NacreousDawn596/Wuwa-Bridge/blob/master/docs/NIXOS_SETUP.md" target="_blank" rel="noopener">
+              <span class="ext">Docs ↗</span>
+              <strong>NixOS setup</strong>
+              <span>uinput, udev rule placement, group alternatives and ADB permissions in depth.</span>
+            </a>
+            <a class="doc-link" href="https://github.com/NacreousDawn596/Wuwa-Bridge/blob/master/docs/TROUBLESHOOTING.md" target="_blank" rel="noopener">
+              <span class="ext">Docs ↗</span>
+              <strong>Troubleshooting</strong>
+              <span>The long-form symptom guide for capture, the virtual pad, SDL3 and scrcpy.</span>
+            </a>
+            <a class="doc-link" href="https://github.com/NacreousDawn596/Wuwa-Bridge/blob/master/docs/TESTING.md" target="_blank" rel="noopener">
+              <span class="ext">Docs ↗</span>
+              <strong>Testing notes</strong>
+              <span>What was verified — unit tests, synthetic probe, and physical hardware checks.</span>
+            </a>
+            <a class="doc-link" href="https://github.com/NacreousDawn596/Wuwa-Bridge/blob/master/docs/ARCHITECTURE.md" target="_blank" rel="noopener">
+              <span class="ext">Docs ↗</span>
+              <strong>Architecture</strong>
+              <span>How the capture worker, translator, virtual gamepad, SDL3 bridge and GUI fit together.</span>
+            </a>
+            <a class="doc-link" href="https://github.com/NacreousDawn596/Wuwa-Bridge/blob/master/docs/FEASIBILITY.md" target="_blank" rel="noopener">
+              <span class="ext">Docs ↗</span>
+              <strong>Feasibility</strong>
+              <span>Why evdev → uinput → scrcpy UHID is the path that works on Android.</span>
+            </a>
+          </div>
+
+          <nav class="pager" aria-label="Page navigation">
+            <a href="index.html">
+              <span>Previous</span>
+              <strong>Home</strong>
+            </a>
+            <a class="next" href="faq.html">
+              <span>Next</span>
+              <strong>FAQ</strong>
+            </a>
+          </nav>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="index.html" aria-label="WuWa Bridge — home">
+            <img src="assets/img/emblem.svg" alt="" width="40" height="40">
+            <span class="brand-text">
+              <span class="brand-name">WuWa <em>Bridge</em></span>
+              <span class="brand-tag">Tidal input relay</span>
+            </span>
+          </a>
+          <p>Keyboard-and-mouse resonance for <em>Wuthering Waves</em> on Android — a local Rust bridge from evdev to a virtual Xbox pad, forwarded by scrcpy. No root, no daemon, no network.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="index.html#flow">The signal path</a></li>
+            <li><a href="index.html#features">Features</a></li>
+            <li><a href="index.html#gallery">Interface previews</a></li>
+            <li><a href="index.html#controls">Chords &amp; controls</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Learn</h4>
+          <ul>
+            <li><a href="docs.html">Docs &amp; getting started</a></li>
+            <li><a href="docs.html#permissions">Permissions</a></li>
+            <li><a href="docs.html#troubleshooting">Troubleshooting</a></li>
+            <li><a href="faq.html">FAQ</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Project</h4>
+          <ul>
+            <li><a href="https://github.com/NacreousDawn596/Wuwa-Bridge" target="_blank" rel="noopener">GitHub repository ↗</a></li>
+            <li><a href="https://github.com/NacreousDawn596/Wuwa-Bridge/blob/master/README.md" target="_blank" rel="noopener">README ↗</a></li>
+            <li><a href="https://opensource.org/license/mit" target="_blank" rel="noopener">MIT license ↗</a></li>
+            <li><a href="https://github.com/NacreousDawn596/Wuwa-Bridge/blob/master/docs/TESTING.md" target="_blank" rel="noopener">Verification status ↗</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-legal">Unofficial fan project — not affiliated with, sponsored by, or endorsed by Kuro Games. <em>Wuthering Waves</em> and its marks belong to their respective owners. Use at your own risk.</p>
+        <p>MIT licensed · Built with Rust, egui &amp; scrcpy</p>
+      </div>
+    </div>
+    <div class="footer-watermark" aria-hidden="true">WuWa Bridge</div>
+  </footer>
+
+  <script src="assets/js/site.js" defer></script>
+</body>
+</html>

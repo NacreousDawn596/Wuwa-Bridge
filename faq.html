@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FAQ — WuWa Bridge</title>
+  <meta name="description" content="Answers about WuWa Bridge: Wayland-only desktop, exclusive keyboard and mouse capture, the pause and emergency chords, touchpad support, permissions, profiles and troubleshooting.">
+  <meta name="theme-color" content="#050912">
+  <link rel="canonical" href="https://nacreousdawn596.github.io/Wuwa-Bridge/faq.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="WuWa Bridge">
+  <meta property="og:title" content="FAQ — WuWa Bridge">
+  <meta property="og:description" content="Questions from the shore: capture, chords, permissions, profiles and running Wuthering Waves with keyboard and mouse.">
+  <meta property="og:url" content="https://nacreousdawn596.github.io/Wuwa-Bridge/faq.html">
+  <meta property="og:image" content="https://nacreousdawn596.github.io/Wuwa-Bridge/assets/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="FAQ — WuWa Bridge">
+  <meta name="twitter:description" content="Questions from the shore: capture, chords, permissions, profiles and troubleshooting.">
+  <meta name="twitter:image" content="https://nacreousdawn596.github.io/Wuwa-Bridge/assets/img/og.png">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"></div>
+  <canvas id="stars" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <nav class="nav" aria-label="Primary">
+      <a class="brand" href="index.html" aria-label="WuWa Bridge — home">
+        <img src="assets/img/emblem.svg" alt="" width="40" height="40">
+        <span class="brand-text">
+          <span class="brand-name">WuWa <em>Bridge</em></span>
+          <span class="brand-tag">Tidal input relay</span>
+        </span>
+      </a>
+      <ul class="nav-links" id="primary-nav">
+        <li><a href="index.html#flow">The flow</a></li>
+        <li><a href="index.html#features">Features</a></li>
+        <li><a href="index.html#gallery">Previews</a></li>
+        <li><a href="index.html#controls">Controls</a></li>
+        <li><a href="docs.html">Docs</a></li>
+        <li><a href="faq.html" aria-current="page">FAQ</a></li>
+        <li class="nav-github"><a href="https://github.com/NacreousDawn596/Wuwa-Bridge" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></li>
+      </ul>
+      <div class="nav-actions">
+        <a class="nav-icon" href="https://github.com/NacreousDawn596/Wuwa-Bridge" target="_blank" rel="noopener" aria-label="WuWa Bridge on GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+        </a>
+        <a class="btn btn-primary btn-sm nav-cta" href="docs.html#install">Get started <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="page-hero" aria-labelledby="faq-title">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">FAQ</span>
+        </nav>
+        <p class="eyebrow">FAQ · questions from the shore</p>
+        <h1 id="faq-title">Questions from <em>the shore.</em></h1>
+        <p>Short answers to the things people ask before their first crossing — and the few surprises that show up after capture starts. For the full walkthrough, read the <a href="docs.html">getting-started guide</a>.</p>
+        <ul class="page-chips" aria-label="At a glance">
+          <li>30 answers</li>
+          <li>Wayland only</li>
+          <li>No account, no network</li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="container">
+      <div class="faq-main">
+        <ul class="faq-jump" aria-label="FAQ categories">
+          <li><a href="#basics">Basics</a></li>
+          <li><a href="#input">Input &amp; capture</a></li>
+          <li><a href="#permissions">Permissions &amp; safety</a></li>
+          <li><a href="#profiles">Profiles &amp; tuning</a></li>
+          <li><a href="#troubleshooting">Troubleshooting</a></li>
+        </ul>
+
+        <div class="faq-tools">
+          <button class="btn btn-ghost btn-sm" type="button" data-accordion-toggle="#faq" data-action="expand">Expand all</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-accordion-toggle="#faq" data-action="collapse">Collapse all</button>
+          <p class="faq-hint">Tap a question to open it.</p>
+        </div>
+
+        <div id="faq">
+          <!-- 01 Basics ---------------------------------------------------- -->
+          <section class="faq-group" id="basics">
+            <h2><span class="group-num">01</span> Basics</h2>
+
+            <details class="accordion faq-item" open>
+              <summary>Is WuWa Bridge an official controller or a mod for Wuthering Waves?</summary>
+              <div class="accordion-body">
+                <p>No. It is an unofficial, open-source (MIT) fan project, not affiliated with, sponsored by or endorsed by Kuro Games. It does not modify the game or read its memory: it creates a standard virtual Xbox-style gamepad on your Linux desktop and lets scrcpy forward it to your Android phone as a USB HID controller, which Wuthering Waves accepts in Controller mode.</p>
+              </div>
+            </details>
+            <details class="accordion faq-item">
+              <summary>Which systems does it run on?</summary>
+              <div class="accordion-body">
+                <p>A Linux desktop with a <strong>Wayland</strong> session — the GUI is Wayland-only, and a pure X11 session is not supported. A Nix flake is included (package, dev shell, formatter); other distributions build from source with Rust, SDL3 development files and scrcpy. The game itself runs on an Android phone connected over USB or wireless debugging.</p>
+              </div>
+            </details>
+            <details class="accordion faq-item">
+              <summary>Do I need root?</summary>
+              <div class="accordion-body">
+                <p>Not at runtime — and you should never run the app with <code>sudo</code>. You install a one-time udev rule (which needs admin rights once) so that your logged-in seat user can write <code>/dev/uinput</code> and read <code>/dev/input/event*</code>. Everything afterwards runs as your normal user.</p>
+              </div>
+            </details>
+            <details class="accordion faq-item">
+              <summary>Is this a way to play Wuthering Waves on PC?</summary>
+              <div class="accordion-body">
+                <p>No. The game still runs on your Android phone; scrcpy mirrors the phone screen to your desktop and forwards controller input back. WuWa Bridge is not an emulator or a PC client.</p>
+              </div>
+            </details>
+            <details class="accordion faq-item">
+              <summary>Is it a macro tool or a script runner?</summary>
+              <div class="accordion-body">
+                <p>No. There are no macros, scripts or recorded sequences. Each key or mouse button maps to one live gamepad output, and the pause and emergency chords are fixed. The only persistent configuration is a profile TOML file, which is parsed as data and clamped to valid ranges.</p>
+              </div>
+            </details>
+          </section>
+
+          <!-- 02 Input & capture ------------------------------------------- -->
+          <section class="faq-group" id="input">
+            <h2><span class="group-num">02</span> Input &amp; capture</h2>
+
+            <details class="accordion faq-item">
+              <summary>Why did my keyboard and mouse stop working on the desktop?</summary>
+              <div class="accordion-body">
+                <p>Because capture is running and the devices you ticked are <strong>exclusively grabbed</strong> (<code>EVIOCGRAB</code>) — the desktop no longer receives them. That is intentional: typing W must not land in other windows and compositor shortcuts must not fire.</p>
+                <p>Press <kbd>CTRL</kbd> + <kbd>ALT</kbd> + <kbd>P</kbd> to pause and release them, or <kbd>CTRL</kbd> + <kbd>ALT</kbd> + <kbd>X</kbd> to stop capture. Keyboards you did not tick are unaffected.</p>
+              </div>
+            </details>
+            <details class="accordion faq-item">
+              <summary>How do I pause without losing my scrcpy session?</summary>
+              <div class="accordion-body">
+                <p>Press <kbd>CTRL</kbd> + <kbd>ALT</kbd> + <kbd>P</kbd> once. Capture pauses: every grabbed device is released, the translator resets, the virtual gamepad is neutralised, but the worker thread, the virtual gamepad and scrcpy stay alive. The status bar reads <em>Capture paused</em>.</p>
+                <p>Use the desktop normally, then press the chord again — or click <strong>Resume capture</strong> on the Dashboard — to grab the devices again. <kbd>CTRL</kbd> + <kbd>ALT</kbd> + <kbd>X</kbd> is the emergency release that stops capture outright.</p>
+              </div>
+            </details>
+            <details class="accordion faq-item">
+              <summary>Why are the chords P and X instead of F-keys?</summary>
+              <div class="accordion-body">
+                <p>Because <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Fn</kbd> is handled by the kernel's virtual-terminal layer and switches to a TTY — even while your input devices are grabbed. Letter chords never reach that layer, so pause and emergency release work reliably during capture.</p>
+              </div>
+            </details>
+            <details class="accordion faq-item">
+              <summary>Which Alt key do the chords need?</summary>
+              <div class="accordion-body">
+                <p>The <strong>right Alt</strong> key, held together with <kbd>Left Ctrl</kbd> and the letter. Left Alt does not trigger either chord.</p>
+              </div>
+            </details>
+            <details class="accordion faq-item">
+              <summary>What happens if the app crashes or I close the window?</summary>
+              <div class="accordion-body">
+                <p>The kernel releases the grabs and destroys the uinput gamepad when the process exits, so a held key cannot stay stuck. Stopping capture also deliberately neutralises the gamepad before ungrabbing. If the phone still looks stuck afterwards, stop and restart scrcpy to drop the UHID device on Android.</p>
+              </div>
+            </details>
+            <details class="accordion faq-item">
+              <summary>Can I use a laptop touchpad instead of a mouse?</summary>
+              <div class="accordion-body">
+                <p>Yes — tick the touchpad's event node (the one flagged <code>touch=yes</code> in <code>wuwa-probe devices</code>). Drag one finger to generate relative motion for the right stick, just like a mouse; a physical click acts as a mouse button. Desktop gestures such as tap-to-click and two-finger scroll are libinput features, not raw events, so they are not forwarded.</p>
+              </div>
+            </details>
+            <details class="accordion faq-item">
+              <summary>Does my keyboard type straight into the phone?</summary>
+              <div class="accordion-body">
+                <p>No. The app launches scrcpy with fixed flags including <code>--keyboard=disabled --mouse=disabled</code>, so only the virtual gamepad is forwarded (as a UHID device). If you launch scrcpy yourself without those flags, your raw keyboard and mouse can reach the phone — that is outside the app.</p>
+              </div>
+            </details>
+            <details class="accordion faq-item">
+              <summary>Why does the camera stop as soon as I stop moving the mouse?</summary>
+              <div class="accordion-body">
+                <p>The right stick is driven by mouse <em>velocity</em>, not absolute pointer position: moving faster deflects it further, and a decay rate brings it smoothly back to neutral when the mouse rests. Tune sensitivity, deadzone, response curve, max speed and decay on the <strong>Mouse</strong> page while watching the live right-stick readout.</p>
+              </div>
+            </details>
+            <details class="accordion faq-item">
+              <summary>The phone’s “Controller detected” prompt didn’t react to the virtual pad</summary>
+              <div class="accordion-body">
+                <p>In testing, the buttons on Android's “Switch Operation Mode — Controller detected” prompt did not respond to the virtual gamepad. Tap <strong>Confirm on the phone screen itself</strong>. After that, Wuthering Waves accepts the controller in-game; you can also switch from <em>Settings → Controls → Controller</em>.</p>
+              </div>
+            </details>
+          </section>
+
+          <!-- 03 Permissions & safety ------------------------------------- -->
+          <section class="faq-group" id="permissions">
+            <h2><span class="group-num">03</span> Permissions &amp; safety</h2>
+
+            <details class="accordion faq-item">
+              <summary>What do the udev rules actually change?</summary>
+              <div class="accordion-body">
+                <p>The <code>uinput</code> line tags <code>/dev/uinput</code> for the active seat user (<code>TAG+="uaccess"</code>) and asks udev to create the node statically (<code>OPTIONS+="static_node=uinput"</code>). The input line gives the seat user an ACL on <code>/dev/input/event*</code>. They are scoped to the logged-in seat — not world-writable — and take effect for new logins. Verify with <code>wuwa-probe devices</code>.</p>
+              </div>
+            </details>
+            <details class="accordion faq-item">
+              <summary>Why not just run the app with sudo?</summary>
+              <div class="accordion-body">
+                <p>Because it does not need root and should not have it: a GUI desktop app running as root can touch anything, and write access to <code>/dev/uinput</code> is already enough to create input devices. Use the seat-scoped udev rules instead. Never use <code>MODE="0666"</code> or add yourself to broad input groups unless you understand that trade-off.</p>
+              </div>
+            </details>
+            <details class="accordion faq-item">
+              <summary>Does WuWa Bridge use the network or collect telemetry?</summary>
+              <div class="accordion-body">
+                <p>No. There is no network code, no telemetry and no update check. It reads local input devices, creates one virtual gamepad and launches the <code>scrcpy</code> found on your <code>PATH</code>. The only files it writes are profile TOML files in your config directory.</p>
+              </div>
+            </details>
+            <details class="accordion faq-item">
+              <summary>Is it safe with anti-cheat?</summary>
+              <div class="accordion-body">
+                <p>WuWa Bridge does not modify, inject into or read the game — it presents a standard virtual controller through Android's normal controller path. It does not attempt to bypass anti-cheat. Third-party input tools can still be against a game's terms of service, so this is your responsibility and use is at your own risk.</p>
+              </div>
+            </details>
+            <details class="accordion faq-item">
+              <summary>Is there a background daemon?</summary>
+              <div class="accordion-body">
+                <p>No. Capture runs on a worker thread inside the app, and scrcpy is a separate child process launched only when you ask. Close the app and the worker stops, the virtual gamepad disappears and your devices are released.</p>
+              </div>
+            </details>
+            <details class="accordion faq-item">
+              <summary>What files does it write?</summary>
+              <div class="accordion-body">
+                <p>Only the profile files under <code>$XDG_CONFIG_HOME/wuwa-bridge/profiles/</code> (default <code>~/.config/wuwa-bridge/profiles/</code>), such as <code>Wuthering Waves.toml</code>. The application log shown on the Logs page is kept in memory and is not written to disk by the app.</p>
+              </div>
+            </details>
+          </section>
+
+          <!-- 04 Profiles & tuning ----------------------------------------- -->
+          <section class="faq-group" id="profiles">
+            <h2><span class="group-num">04</span> Profiles &amp; tuning</h2>
+
+            <details class="accordion faq-item">
+              <summary>Where are profiles stored, and are they safe to edit by hand?</summary>
+              <div class="accordion-body">
+                <p>In <code>$XDG_CONFIG_HOME/wuwa-bridge/profiles/</code> — by default <code>~/.config/wuwa-bridge/profiles/</code>. The first launch creates <code>Wuthering Waves.toml</code>. They are plain TOML, parsed as data only and clamped on load and save, so a hand edit cannot smuggle in code. A corrupt file is reported with its path. <code>wuwa-probe profile print</code> prints the built-in default profile.</p>
+              </div>
+            </details>
+            <details class="accordion faq-item">
+              <summary>How do I rebind controls?</summary>
+              <div class="accordion-body">
+                <p>Open the <strong>Controls</strong> page, click a control on the controller visual or a <strong>Bind</strong> button, then press the key or mouse button you want. All 17 logical outputs can be rebound, changes apply immediately — even during capture — and <strong>Reset</strong> / <strong>Reset all</strong> restore the defaults.</p>
+              </div>
+            </details>
+            <details class="accordion faq-item">
+              <summary>What can I tune on the two sticks?</summary>
+              <div class="accordion-body">
+                <p><strong>Right stick (Mouse page):</strong> horizontal and vertical sensitivity, multiplier, smoothing, deadzone, response curve, max stick speed, decay rate and invert X/Y. <strong>Left stick (Movement page):</strong> key sensitivity, deadzone, response curve and ramp — how fast deflection changes per second. Both pages show a live stick visual read from the virtual gamepad.</p>
+              </div>
+            </details>
+            <details class="accordion faq-item">
+              <summary>What is the update rate, and can I change it?</summary>
+              <div class="accordion-body">
+                <p>The capture loop runs at <strong>250 Hz</strong> by default. The Dashboard slider adjusts it from 50 to 500 Hz, and the Dashboard shows the measured rate and tick count so you can see what the kernel actually delivered. The default is fine for nearly everyone.</p>
+              </div>
+            </details>
+            <details class="accordion faq-item">
+              <summary>Can I bind my own pause chord or a macro sequence?</summary>
+              <div class="accordion-body">
+                <p>No. Macros and sequence playback are deliberately absent. The pause chord (<kbd>LeftCtrl</kbd> + <kbd>RightAlt</kbd> + <kbd>P</kbd>) and emergency release (<kbd>LeftCtrl</kbd> + <kbd>RightAlt</kbd> + <kbd>X</kbd>) are fixed because they must keep working while the keyboard is grabbed. Everything else maps one key or button to one gamepad output.</p>
+              </div>
+            </details>
+          </section>
+
+          <!-- 05 Troubleshooting ------------------------------------------- -->
+          <section class="faq-group" id="troubleshooting">
+            <h2><span class="group-num">05</span> Troubleshooting</h2>
+
+            <details class="accordion faq-item">
+              <summary>A device shows “not readable” or capture fails with Permission denied</summary>
+              <div class="accordion-body">
+                <p>Your udev rule is missing or not active for this session. Create <code>/etc/udev/rules.d/70-wuwa-bridge.rules</code> as shown in the <a href="docs.html#permissions">permissions section</a>, reload udev, then <strong>log out and back in</strong>. Confirm with <code>wuwa-probe devices</code> — the read column should say <code>yes</code> for your keyboard, mouse and touchpad. On NixOS, put the rule in <code>services.udev.packages</code>, not <code>extraRules</code>.</p>
+              </div>
+            </details>
+            <details class="accordion faq-item">
+              <summary>scrcpy is “not found” or adb shows my phone as unauthorized</summary>
+              <div class="accordion-body">
+                <p>Run <code>wuwa-probe scrcpy probe</code> in the same environment as the app to see which scrcpy and adb it finds and whether <code>--gamepad=uhid</code> is supported. Inside the repo, <code>nix develop</code> provides both; elsewhere install them system-wide. For <code>unauthorized</code>, accept the RSA prompt on the phone — or revoke USB debugging authorizations and replug. <code>offline</code> usually clears after replugging or changing cable/port.</p>
+              </div>
+            </details>
+            <details class="accordion faq-item">
+              <summary>SDL3 or the Controller Tester doesn’t show the virtual gamepad</summary>
+              <div class="accordion-body">
+                <p>The virtual gamepad exists only while capture is running. Start capture first, then open <strong>Controller Tester</strong> and press <strong>Refresh</strong>, or run <code>wuwa-probe sdl list</code>. If it is still missing, <code>wuwa-probe gamepad-selftest</code> must pass — fix <code>/dev/uinput</code> access first. Also clear any stale <code>SDL_GAMECONTROLLERCONFIG</code> from your environment; the app sets its own for scrcpy only.</p>
+              </div>
+            </details>
+            <details class="accordion faq-item">
+              <summary>The controller appears, but Wuthering Waves ignores it</summary>
+              <div class="accordion-body">
+                <p>Launch scrcpy <strong>after</strong> capture is running — scrcpy enumerates gamepads when it starts. Then put the game into Controller mode: <em>Settings → Controls → Controller</em>, or tap <strong>Confirm on the phone screen</strong> on the “Controller detected” prompt. Use the Controller Tester and the live stick visuals to check the app is producing input before blaming scrcpy.</p>
+              </div>
+            </details>
+            <details class="accordion faq-item">
+              <summary>Where do I find logs to report a problem?</summary>
+              <div class="accordion-body">
+                <p>Open <strong>Logs &amp; Diagnostics</strong>: <strong>Copy diagnostics</strong> copies the environment snapshot (uinput, devices, capture state, scrcpy, SDL3, adb) and <strong>Copy log</strong> copies the in-memory application log. From a terminal, <code>wuwa-probe devices</code>, <code>gamepad-selftest</code>, <code>sdl list</code> and <code>scrcpy probe</code> print the same picture.</p>
+              </div>
+            </details>
+          </section>
+        </div>
+
+        <nav class="pager" aria-label="Page navigation">
+          <a href="docs.html">
+            <span>Previous</span>
+            <strong>Docs &amp; getting started</strong>
+          </a>
+          <a class="next" href="index.html">
+            <span>Back to</span>
+            <strong>Home</strong>
+          </a>
+        </nav>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="index.html" aria-label="WuWa Bridge — home">
+            <img src="assets/img/emblem.svg" alt="" width="40" height="40">
+            <span class="brand-text">
+              <span class="brand-name">WuWa <em>Bridge</em></span>
+              <span class="brand-tag">Tidal input relay</span>
+            </span>
+          </a>
+          <p>Keyboard-and-mouse resonance for <em>Wuthering Waves</em> on Android — a local Rust bridge from evdev to a virtual Xbox pad, forwarded by scrcpy. No root, no daemon, no network.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="index.html#flow">The signal path</a></li>
+            <li><a href="index.html#features">Features</a></li>
+            <li><a href="index.html#gallery">Interface previews</a></li>
+            <li><a href="index.html#controls">Chords &amp; controls</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Learn</h4>
+          <ul>
+            <li><a href="docs.html">Docs &amp; getting started</a></li>
+            <li><a href="docs.html#permissions">Permissions</a></li>
+            <li><a href="docs.html#troubleshooting">Troubleshooting</a></li>
+            <li><a href="faq.html">FAQ</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Project</h4>
+          <ul>
+            <li><a href="https://github.com/NacreousDawn596/Wuwa-Bridge" target="_blank" rel="noopener">GitHub repository ↗</a></li>
+            <li><a href="https://github.com/NacreousDawn596/Wuwa-Bridge/blob/master/README.md" target="_blank" rel="noopener">README ↗</a></li>
+            <li><a href="https://opensource.org/license/mit" target="_blank" rel="noopener">MIT license ↗</a></li>
+            <li><a href="https://github.com/NacreousDawn596/Wuwa-Bridge/blob/master/docs/TESTING.md" target="_blank" rel="noopener">Verification status ↗</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-legal">Unofficial fan project — not affiliated with, sponsored by, or endorsed by Kuro Games. <em>Wuthering Waves</em> and its marks belong to their respective owners. Use at your own risk.</p>
+        <p>MIT licensed · Built with Rust, egui &amp; scrcpy</p>
+      </div>
+    </div>
+    <div class="footer-watermark" aria-hidden="true">WuWa Bridge</div>
+  </footer>
+
+  <script src="assets/js/site.js" defer></script>
+</body>
+</html>

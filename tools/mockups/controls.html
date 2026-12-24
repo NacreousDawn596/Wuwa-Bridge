@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WuWa Bridge — Controls (UI preview mockup)</title>
+<link rel="stylesheet" href="app.css">
+<style>.profile-card { margin-bottom: 8px; }</style>
+</head>
+<body class="body-controls">
+<div class="app">
+  <header class="topbar">
+    <span class="title">WuWa Bridge</span>
+    <span class="sub">keyboard + mouse → virtual Xbox gamepad → scrcpy UHID</span>
+    <div class="top-pills">
+      <span class="pill ok">scrcpy running</span>
+      <span class="pill ok">Capture running</span>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <nav class="nav">
+        <span class="nav-item">Dashboard</span>
+        <span class="nav-item sel">Controls</span>
+        <span class="nav-item">Mouse</span>
+        <span class="nav-item">Movement</span>
+        <span class="nav-item">Controller Tester</span>
+        <span class="nav-item">Logs &amp; Diagnostics</span>
+      </nav>
+      <div class="side-hints">
+        <span>Devices are grabbed only while capture runs.</span>
+        <span>Pause / resume input: CTRL+ALT+P</span>
+        <span>Emergency release: CTRL+ALT+X</span>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="page-head">
+        <h1>Controls</h1>
+        <p>Click a control on the pad or a Bind button, then press the key or mouse button to assign it.</p>
+      </div>
+
+      <section class="card profile-card">
+        <div class="profile-row">
+          <span class="lbl">Profile</span>
+          <span class="combo" style="width:200px">Wuthering Waves<span class="chev">▾</span></span>
+          <span class="btn pri">Save</span>
+        </div>
+        <div class="profile-row">
+          <span class="lbl">Name</span>
+          <span class="input" style="width:180px">Wuthering Waves</span>
+          <span class="profile-sep"></span>
+          <span class="lbl">New</span>
+          <span class="input ph" style="width:160px">New profile name</span>
+          <span class="btn">Create</span>
+        </div>
+        <p class="profile-note">Profiles are TOML files in /home/nacreousdawn596/.config/wuwa-bridge/profiles/.</p>
+      </section>
+
+      <div class="pad-stage">
+        <div class="pad">
+          <div class="pad-body"></div>
+
+          <div class="pc p-lt"><span class="pl">LT</span><span class="pv">LeftShift</span></div>
+          <div class="pc p-lb"><span class="pl">LB</span><span class="pv">1</span></div>
+          <div class="pc p-rt"><span class="pl">RT</span><span class="pv">RMB</span></div>
+          <div class="pc p-rb"><span class="pl">RB</span><span class="pv">2</span></div>
+          <div class="pc p-back"><span class="pl">Back</span><span class="pv">Tab</span></div>
+          <div class="pc p-start"><span class="pl">Start</span><span class="pv">Esc</span></div>
+          <div class="pc p-guide"><span class="pl">Guide</span><span class="pv">3</span></div>
+          <div class="pc p-y"><span class="pl">Y</span><span class="pv">F</span></div>
+          <div class="pc p-x"><span class="pl">X</span><span class="pv">Q</span></div>
+          <div class="pc p-b"><span class="pl">B</span><span class="pv">E</span></div>
+          <div class="pc p-a on"><span class="pl">A</span><span class="pv">Space</span></div>
+
+          <div class="stick-control p-ls"><span class="knob" style="left:31.3px;top:8.7px"></span></div>
+          <div class="stick-control p-rs"><span class="knob" style="left:26.7px;top:17.1px"></span></div>
+          <span class="stick-label" style="left:140px;top:227px">L3: C</span>
+          <span class="stick-label" style="left:395px;top:290px">R3: V</span>
+
+          <div class="p-dpad">
+            <div class="dp-h"></div><div class="dp-v"></div>
+            <span class="cell up">▲</span>
+            <span class="cell down">▼</span>
+            <span class="cell left">◀</span>
+            <span class="cell right">▶</span>
+          </div>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Button bindings</h2>
+          <div class="card-actions">
+            <span class="btn dis">Reset all</span>
+          </div>
+        </div>
+        <p style="font-size:11.5px;color:var(--faint);margin-bottom:10px">Bindings apply immediately, including while capture is running. While capture is active, the key you press is also sent to the gamepad.</p>
+        <table class="bind-table">
+          <thead>
+            <tr><th class="c1">Control</th><th class="c2">Binding</th><th class="c3"></th><th class="c4"></th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="b-control">A</td><td class="b-key">Space</td><td><span class="btn md">Bind</span></td><td><span class="btn md dis">Reset</span></td></tr>
+            <tr><td class="b-control">B</td><td class="b-key">E</td><td><span class="btn md">Bind</span></td><td><span class="btn md dis">Reset</span></td></tr>
+            <tr><td class="b-control">X</td><td class="b-key">Q</td><td><span class="btn md">Bind</span></td><td><span class="btn md dis">Reset</span></td></tr>
+            <tr><td class="b-control">Y</td><td class="b-key">F</td><td><span class="btn md">Bind</span></td><td><span class="btn md dis">Reset</span></td></tr>
+            <tr><td class="b-control">LB</td><td class="b-key">1</td><td><span class="btn md">Bind</span></td><td><span class="btn md dis">Reset</span></td></tr>
+            <tr><td class="b-control">RB</td><td class="b-key">2</td><td><span class="btn md">Bind</span></td><td><span class="btn md dis">Reset</span></td></tr>
+            <tr><td class="b-control">LT</td><td class="b-key">LeftShift</td><td><span class="btn md">Bind</span></td><td><span class="btn md dis">Reset</span></td></tr>
+            <tr><td class="b-control">RT</td><td class="b-key">RMB</td><td><span class="btn md">Bind</span></td><td><span class="btn md dis">Reset</span></td></tr>
+            <tr><td class="b-control">Back</td><td class="b-key">Tab</td><td><span class="btn md">Bind</span></td><td><span class="btn md dis">Reset</span></td></tr>
+            <tr><td class="b-control">Start</td><td class="b-key">Esc</td><td><span class="btn md">Bind</span></td><td><span class="btn md dis">Reset</span></td></tr>
+            <tr><td class="b-control">Guide</td><td class="b-key">3</td><td><span class="btn md">Bind</span></td><td><span class="btn md dis">Reset</span></td></tr>
+            <tr><td class="b-control">L3</td><td class="b-key">C</td><td><span class="btn md">Bind</span></td><td><span class="btn md dis">Reset</span></td></tr>
+            <tr><td class="b-control">R3</td><td class="b-key">V</td><td><span class="btn md">Bind</span></td><td><span class="btn md dis">Reset</span></td></tr>
+            <tr><td class="b-control">D-Pad Up</td><td class="b-key">Up</td><td><span class="btn md">Bind</span></td><td><span class="btn md dis">Reset</span></td></tr>
+            <tr><td class="b-control">D-Pad Down</td><td class="b-key">Down</td><td><span class="btn md">Bind</span></td><td><span class="btn md dis">Reset</span></td></tr>
+            <tr><td class="b-control">D-Pad Left</td><td class="b-key">Left</td><td><span class="btn md">Bind</span></td><td><span class="btn md dis">Reset</span></td></tr>
+            <tr><td class="b-control">D-Pad Right</td><td class="b-key">Right</td><td><span class="btn md">Bind</span></td><td><span class="btn md dis">Reset</span></td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <footer class="statusbar">
+    <span class="dot ok"></span>
+    <span>Capture running · 250 Hz · 2 device(s) grabbed · 12480 ticks</span>
+  </footer>
+</div>
+</body>
+</html>
