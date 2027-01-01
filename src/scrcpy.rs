@@ -84,6 +84,7 @@ fn is_executable(_meta: &std::fs::Metadata) -> bool {
 }
 
 fn command(path: &Path) -> Command {
+    #[allow(unused_mut)]
     let mut cmd = Command::new(path);
     #[cfg(windows)]
     {
