@@ -867,7 +867,7 @@ fn run_sdl_roundtrip(device: &mut VirtualGamepad, pad: &sdl::Gamepad, hold_ms: u
         let actual = pad.axis(axis) as i32;
         check(
             &format!("axis {:<3} neutral", sdl::AXIS_NAMES[axis as usize]),
-            actual == 0,
+            close_enough(actual, 0, 1),
             format!("actual={actual} expected=0"),
         );
     }

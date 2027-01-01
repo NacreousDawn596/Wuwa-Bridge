@@ -13,7 +13,7 @@ pub const XBOX360_PRODUCT_ID: u16 = 0x028E;
 pub(crate) fn vigem_error_message(err: &VigemError) -> String {
     match err {
         VigemError::BusNotFound => format!(
-            "ViGEmBus driver not installed — install ViGEmBus 1.22.0 (see {})",
+            "ViGEmBus driver not installed - install ViGEmBus 1.22.0 (see {})",
             platform::SETUP_DOC
         ),
         other => format!("ViGEmBus error: {other:?}"),

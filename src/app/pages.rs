@@ -70,7 +70,7 @@ impl App {
         widgets::page_header(
             ui,
             "Dashboard",
-            "Status of the input pipeline and the phone connection.",
+            "Check readiness below, then press Start Playing.",
         );
 
         if let Some(notice) = self.emergency_notice.clone() {
@@ -79,26 +79,34 @@ impl App {
             }
             ui.add_space(8.0);
         }
-
-        widgets::card(ui, |ui| {
-            widgets::section_title(ui, "Quick start");
-            for line in [
-                "1. Pick your keyboard and mouse (or touchpad) under Input devices, then press Start capture. Input is grabbed exclusively: the desktop stops receiving it. Hold CTRL+ALT+P to pause and release input while capture keeps running; press CTRL+ALT+P again (or click Resume capture) to grab again. CTRL+ALT+X stops capture.",
-                "2. Connect the phone with USB debugging enabled and accept the debugging prompt. It appears under Android device.",
-                #[cfg(target_os = "linux")]
-                "3. Press Launch scrcpy (if your only mouse/keyboard is grabbed, pause with CTRL+ALT+P first). The virtual gamepad mapping is exported to scrcpy through SDL_GAMECONTROLLERCONFIG and arrives on Android as a UHID controller.",
-                #[cfg(not(target_os = "linux"))]
-                "3. Press Launch scrcpy (if your only mouse/keyboard is grabbed, pause with CTRL+ALT+P first). The virtual gamepad arrives on Android as a UHID controller.",
-                "4. In Wuthering Waves switch Settings → Controls to Controller. Use the Controller Tester page to confirm SDL3 sees the pad.",
-            ] {
-                ui.label(RichText::new(line).size(12.5).color(TEXT_DIM));
+        if let Some(err) = self.last_capture_error.clone() {
+            if widgets::banner(ui, ERR, &err) {
+                self.last_capture_error = None;
             }
-        });
-        ui.add_space(10.0);
+            ui.add_space(8.0);
+        }
+        if let Some(err) = self.last_scrcpy_error.clone() {
+            if widgets::banner(ui, ERR, &err) {
+                self.last_scrcpy_error = None;
+            }
+            ui.add_space(8.0);
+        }
+        if let Some(err) = self.listen_error.clone() {
+            if widgets::banner(ui, WARN, &err) {
+                self.listen_error = None;
+            }
+            ui.add_space(8.0);
+        }
 
-        // ----- pipeline status -------------------------------------------------
-        let backend_status = platform::gamepad_backend_status();
+        let backend_status = self.backend_status.clone();
         let capture_running = self.capture.is_some();
+        let scrcpy_running = self.scrcpy.is_some();
+        let any_running = capture_running || scrcpy_running;
+        let capture_suspended = self
+            .capture
+            .as_ref()
+            .map(|s| s.shared().suspended())
+            .unwrap_or(false);
         let gamepad_identity = self
             .capture
             .as_ref()
@@ -108,379 +116,253 @@ impl App {
             .cloned()
             .collect();
         let readable_count = candidates.iter().filter(|d| d.readable).count();
+        let selected_readable = self
+            .devices
+            .iter()
+            .filter(|d| d.readable && self.selected_devices.contains(&d.event_node))
+            .count();
         let sdl_ours = self
             .sdl_list
             .iter()
             .find(|j| is_virtual_joystick(j, gamepad_identity.as_ref()))
             .cloned();
         let sdl_error = self.sdl_error.clone();
+        let readiness_issues = self.readiness_issues();
+        let all_ready = readiness_issues.is_empty();
 
+        // ----- One-click Start & readiness card --------------------------------
         widgets::card(ui, |ui| {
-            widgets::section_title(ui, "Pipeline status");
+            widgets::section_title(ui, "Play");
 
             let pad_title = format!("Virtual gamepad ({})", platform::GAMEPAD_BACKEND);
             match &backend_status {
                 Ok(()) => match &gamepad_identity {
                     Some(id) => {
-                        widgets::status_row(ui, &pad_title, &format!("active — {}", id.label), OK)
+                        widgets::status_row(ui, &pad_title, &format!("active - {}", id.label), OK)
                     }
-                    None => widgets::status_row(
-                        ui,
-                        &pad_title,
-                        "ready — created while capture runs",
-                        OK,
-                    ),
+                    None => widgets::status_row(ui, &pad_title, "ready", OK),
                 },
                 Err(err) => widgets::status_row(ui, &pad_title, err, ERR),
             }
 
-            if candidates.is_empty() {
+            if selected_readable > 0 {
                 widgets::status_row(
                     ui,
                     "Input devices",
-                    "no keyboard, mouse or touchpad candidates found",
-                    WARN,
-                );
-            } else if readable_count == candidates.len() {
-                widgets::status_row(
-                    ui,
-                    "Input devices",
-                    &format!("{readable_count} keyboard/mouse/touchpad device(s) readable"),
+                    &format!("{selected_readable} selected and ready"),
                     OK,
+                );
+            } else if candidates.is_empty() {
+                widgets::status_row(
+                    ui,
+                    "Input devices",
+                    "no keyboard, mouse or touchpad found",
+                    ERR,
+                );
+            } else if readable_count == 0 {
+                widgets::status_row(
+                    ui,
+                    "Input devices",
+                    &format!(
+                        "0 of {} candidates readable - grant input permissions ({})",
+                        candidates.len(),
+                        platform::SETUP_DOC
+                    ),
+                    ERR,
                 );
             } else {
                 widgets::status_row(
                     ui,
                     "Input devices",
-                    &format!(
-                        "{readable_count} of {} candidates readable — grant input permissions ({})",
-                        candidates.len(),
-                        platform::SETUP_DOC
-                    ),
+                    "none selected - tick keyboard/mouse below",
                     WARN,
                 );
             }
 
-            if let Some(err) = &sdl_error {
-                widgets::status_row(
-                    ui,
-                    "SDL3 detection",
-                    &format!("SDL3 initialisation failed: {err}"),
-                    ERR,
-                );
-            } else if let Some(joystick) = &sdl_ours {
-                if joystick.is_gamepad {
+            if self.scrcpy_info.available() && self.adb_info.available() {
+                let scrcpy_ver = self.scrcpy_info.version.as_deref().unwrap_or("?");
+                let adb_ver = self.adb_info.version.as_deref().unwrap_or("?");
+                if self.scrcpy_info.supports_gamepad_uhid {
                     widgets::status_row(
                         ui,
-                        "SDL3 detection",
-                        &format!(
-                            "detected as {} gamepad \"{}\"",
-                            joystick.gamepad_type, joystick.gamepad_name
-                        ),
+                        "scrcpy + adb",
+                        &format!("scrcpy {scrcpy_ver} | adb {adb_ver}"),
                         OK,
                     );
                 } else {
                     widgets::status_row(
                         ui,
-                        "SDL3 detection",
-                        "virtual gamepad visible to SDL3 but not recognised as a gamepad",
-                        WARN,
+                        "scrcpy + adb",
+                        &format!("scrcpy {scrcpy_ver} does not support --gamepad=uhid"),
+                        ERR,
                     );
                 }
-            } else if capture_running {
-                widgets::status_row(
-                    ui,
-                    "SDL3 detection",
-                    "virtual gamepad not seen by SDL3 yet",
-                    WARN,
-                );
+            } else if self.probing {
+                widgets::status_row(ui, "scrcpy + adb", "checking...", TEXT_DIM);
             } else {
-                widgets::status_row(
-                    ui,
-                    "SDL3 detection",
-                    "virtual gamepad not present (it exists only while capture runs)",
-                    TEXT_DIM,
-                );
-            }
-
-            if self.scrcpy_info.available() {
-                widgets::status_row(
-                    ui,
-                    "scrcpy",
-                    &format!(
-                        "{} — {}",
+                let mut missing = Vec::new();
+                if !self.scrcpy_info.available() {
+                    missing.push(
                         self.scrcpy_info
-                            .version
+                            .error
                             .as_deref()
-                            .unwrap_or("version unknown"),
-                        self.scrcpy_info
-                            .path
-                            .as_ref()
-                            .map(|p| p.display().to_string())
-                            .unwrap_or_default()
-                    ),
-                    OK,
-                );
-            } else if self.scrcpy_info.error.is_none() && self.probing {
-                widgets::status_row(ui, "scrcpy", "probing…", TEXT_DIM);
-            } else {
-                widgets::status_row(
-                    ui,
-                    "scrcpy",
-                    self.scrcpy_info
-                        .error
-                        .as_deref()
-                        .unwrap_or("not found in PATH"),
-                    ERR,
-                );
+                            .unwrap_or("scrcpy not found"),
+                    );
+                }
+                if !self.adb_info.available() {
+                    missing.push(self.adb_info.error.as_deref().unwrap_or("adb not found"));
+                }
+                widgets::status_row(ui, "scrcpy + adb", &missing.join(" | "), ERR);
             }
 
-            if self.adb_info.available() {
-                widgets::status_row(
-                    ui,
-                    "adb",
-                    &format!(
-                        "{} — {}",
-                        self.adb_info
-                            .version
-                            .as_deref()
-                            .unwrap_or("version unknown"),
-                        self.adb_info
-                            .path
-                            .as_ref()
-                            .map(|p| p.display().to_string())
-                            .unwrap_or_default()
-                    ),
-                    OK,
-                );
-            } else if self.adb_info.error.is_none() && self.probing {
-                widgets::status_row(ui, "adb", "probing…", TEXT_DIM);
-            } else {
-                widgets::status_row(
-                    ui,
-                    "adb",
-                    self.adb_info
-                        .error
-                        .as_deref()
-                        .unwrap_or("not found in PATH"),
-                    ERR,
-                );
-            }
-
-            if let Some(device) = self.adb_devices.first() {
-                let color = if device.is_ready() { OK } else { WARN };
-                let mut text = format!(
-                    "{} · {} · {}",
-                    adb_device_label(device),
-                    device.serial,
-                    device.state
-                );
+            if let Some(device) = self.adb_devices.iter().find(|d| d.is_ready()) {
+                let mut text = format!("{} ({}) - ready", adb_device_label(device), device.serial);
                 if self.adb_devices.len() > 1 {
                     let _ = write!(text, " (+{} more)", self.adb_devices.len() - 1);
                 }
-                widgets::status_row(ui, "Android device", &text, color);
+                widgets::status_row(ui, "Android phone", &text, OK);
+            } else if let Some(device) = self.adb_devices.first() {
+                widgets::status_row(
+                    ui,
+                    "Android phone",
+                    &format!(
+                        "{} ({}) - {} (unlock phone and accept USB debugging prompt)",
+                        adb_device_label(device),
+                        device.serial,
+                        device.state
+                    ),
+                    WARN,
+                );
             } else if let Some(err) = &self.adb_error {
-                widgets::status_row(ui, "Android device", err, WARN);
+                widgets::status_row(ui, "Android phone", err, WARN);
+            } else if self.probing {
+                widgets::status_row(ui, "Android phone", "checking...", TEXT_DIM);
             } else {
                 widgets::status_row(
                     ui,
-                    "Android device",
-                    "none detected — connect the phone with USB debugging enabled",
-                    TEXT_DIM,
+                    "Android phone",
+                    "not connected - plug in phone with USB debugging enabled",
+                    WARN,
                 );
             }
 
-            ui.add_space(4.0);
+            ui.add_space(8.0);
             ui.horizontal(|ui| {
-                if ui.button("Re-probe tools & devices").clicked() {
-                    self.refresh_probes();
-                }
-                if ui.button("Rescan input devices").clicked() {
-                    self.rescan_devices();
-                }
-                if self.probing {
-                    ui.spinner();
-                    ui.label(RichText::new("probing…").size(12.0).color(TEXT_DIM));
-                }
-            });
-        });
-        ui.add_space(10.0);
-
-        // ----- input capture ----------------------------------------------------
-        widgets::card(ui, |ui| {
-            widgets::section_title(ui, "Input capture");
-            if let Some(err) = self.last_capture_error.clone() {
-                if widgets::banner(ui, ERR, &err) {
-                    self.last_capture_error = None;
-                }
-                ui.add_space(4.0);
-            }
-            if let Some(err) = self.listen_error.clone() {
-                if widgets::banner(ui, WARN, &err) {
-                    self.listen_error = None;
-                }
-                ui.add_space(4.0);
-            }
-            ui.label(
-                RichText::new(format!(
-                    "Capture grabs the selected devices exclusively ({}), translates input every tick and drives the virtual gamepad. Keyboard, mouse and touchpad are unusable by other apps until you pause with CTRL+ALT+P (input released to the desktop while capture and scrcpy stay alive), stop, press CTRL+ALT+X, or the app exits.",
-                    platform::GRAB_MECHANISM
-                ))
-                .size(12.5)
-                .color(TEXT_DIM),
-            );
-            ui.add_space(4.0);
-            let capture_suspended = self
-                .capture
-                .as_ref()
-                .map(|s| s.shared().suspended())
-                .unwrap_or(false);
-            if self.capture.is_some() && !capture_suspended {
-                ui.label(
-                    RichText::new(format!(
-                        "Input is grabbed — the desktop will not see your keyboard/mouse/touchpad. To click Launch scrcpy or adjust settings, press {} to release input (pause), then click Resume capture or press it again.",
-                        devices::PAUSE_COMBO_LABEL
-                    ))
-                    .size(12.0)
-                    .color(WARN),
-                );
-                ui.add_space(4.0);
-            } else if capture_suspended {
-                ui.label(
-                    RichText::new(
-                        "Paused — input is released to the desktop, the virtual gamepad is neutral and scrcpy keeps its controller. Click Resume capture or press CTRL+ALT+P again to grab input again.",
-                    )
-                    .size(12.0)
-                    .color(WARN),
-                );
-                ui.add_space(4.0);
-            }
-            ui.horizontal(|ui| {
-                if self.capture.is_some() {
-                    if capture_suspended {
-                        let button = egui::Button::new(RichText::new("Resume capture").strong())
-                            .fill(ACCENT_SOFT)
-                            .stroke(Stroke::new(1.0, ACCENT))
-                            .min_size(Vec2::new(150.0, 32.0));
-                        if ui.add(button).clicked() {
+                if any_running {
+                    if capture_running && capture_suspended {
+                        let resume_btn =
+                            egui::Button::new(RichText::new("Resume Playing").strong().size(14.0))
+                                .fill(ACCENT_SOFT)
+                                .stroke(Stroke::new(1.5, ACCENT))
+                                .min_size(Vec2::new(170.0, 38.0));
+                        if ui.add(resume_btn).clicked() {
                             self.resume_capture();
                         }
                     }
-                    let button = egui::Button::new(RichText::new("Stop capture").strong())
-                        .fill(widgets::BG_INSET)
-                        .stroke(Stroke::new(1.0, ERR))
-                        .min_size(Vec2::new(150.0, 32.0));
-                    if ui.add(button).clicked() {
-                        self.stop_capture("stopped by user");
+                    let stop_btn =
+                        egui::Button::new(RichText::new("Stop Playing").strong().size(14.0))
+                            .fill(widgets::BG_INSET)
+                            .stroke(Stroke::new(1.5, ERR))
+                            .min_size(Vec2::new(170.0, 38.0));
+                    if ui.add(stop_btn).clicked() {
+                        self.stop_all("stopped by user");
                     }
                 } else {
-                    let button = egui::Button::new(RichText::new("Start capture").strong())
-                        .fill(ACCENT_SOFT)
-                        .stroke(Stroke::new(1.0, ACCENT))
-                        .min_size(Vec2::new(150.0, 32.0));
-                    if ui.add(button).clicked() {
-                        self.start_capture();
+                    let start_btn =
+                        egui::Button::new(RichText::new("Start Playing").strong().size(15.0))
+                            .fill(if all_ready {
+                                ACCENT_SOFT
+                            } else {
+                                widgets::BG_INSET
+                            })
+                            .stroke(Stroke::new(1.5, if all_ready { ACCENT } else { BORDER }))
+                            .min_size(Vec2::new(190.0, 40.0));
+                    if ui.add_enabled(all_ready, start_btn).clicked() {
+                        self.start_all();
                     }
                 }
-                ui.add_enabled_ui(self.capture.is_none(), |ui| {
-                    if widgets::slider_row_u32(
-                        ui,
-                        "Update rate",
-                        &mut self.tick_hz,
-                        50..=500,
-                        "Engine update rate in Hz (50–500, default 250)",
-                    ) {
-                        self.tick_hz = self.tick_hz.clamp(50, 500);
-                    }
-                });
+
+                ui.add_space(6.0);
+                if ui.button("Refresh").clicked() {
+                    self.backend_status = platform::gamepad_backend_status();
+                    self.rescan_devices();
+                    self.refresh_probes();
+                }
+                if self.probing {
+                    ui.spinner();
+                }
             });
-            if let Some(session) = &self.capture {
-                let shared = session.shared();
+
+            if !any_running && !readiness_issues.is_empty() {
                 ui.add_space(4.0);
-                if capture_suspended {
-                    ui.label(
-                        RichText::new("Grabbed: none — input released (paused)")
-                            .size(12.0)
-                            .color(WARN),
-                    );
-                    ui.label(
-                        RichText::new(format!(
-                            "Pause / resume shortcut {} · emergency stop {}",
-                            devices::PAUSE_COMBO_LABEL,
-                            devices::EMERGENCY_COMBO_LABEL
-                        ))
-                        .size(12.0)
-                        .color(TEXT_DIM),
-                    );
-                } else {
-                    ui.label(
-                        RichText::new(format!("Grabbed: {}", shared.grabbed_devices().join(", ")))
-                            .size(12.0)
-                            .color(TEXT_DIM),
-                    );
-                    ui.label(
-                        RichText::new(format!(
-                            "Measured {} Hz · {} ticks · pause {} · emergency {}",
-                            shared.measured_hz(),
-                            shared.ticks(),
-                            devices::PAUSE_COMBO_LABEL,
-                            devices::EMERGENCY_COMBO_LABEL
-                        ))
-                        .size(12.0)
-                        .color(TEXT_DIM),
-                    );
+                for issue in &readiness_issues {
+                    ui.label(RichText::new(format!("- {issue}")).size(12.0).color(WARN));
                 }
             }
+
+            if capture_running {
+                ui.add_space(4.0);
+                if let Some(session) = &self.capture {
+                    let shared = session.shared();
+                    if capture_suspended {
+                        ui.label(
+                            RichText::new(
+                                "Paused - mouse & keyboard are free. Press CTRL+ALT+P or click Resume Playing to resume.",
+                            )
+                            .size(12.0)
+                            .color(WARN),
+                        );
+                    } else {
+                        ui.label(
+                            RichText::new(format!(
+                                "Active: {} Hz | Grabbed: {} | Closing scrcpy stops capture automatically.",
+                                shared.measured_hz(),
+                                shared.grabbed_devices().join(", ")
+                            ))
+                            .size(12.0)
+                            .color(OK),
+                        );
+                    }
+                }
+            }
+
+            ui.add_space(4.0);
+            ui.label(
+                RichText::new(format!(
+                    "Hotkeys (Left or Right Ctrl/Alt): {} = Pause / unlock desktop  |  {} = Emergency stop",
+                    devices::PAUSE_COMBO_LABEL,
+                    devices::EMERGENCY_COMBO_LABEL
+                ))
+                .size(12.0)
+                .color(TEXT_DIM),
+            );
+            ui.label(
+                RichText::new(
+                    "In Wuthering Waves, switch Settings -> Controls to Controller when prompted.",
+                )
+                .size(11.5)
+                .color(TEXT_FAINT),
+            );
         });
         ui.add_space(10.0);
 
-        // ----- input devices ----------------------------------------------------
+        // ----- Quick settings (input devices + scrcpy options) -----------------
         let all_devices = self.devices.clone();
         let selectable: Vec<devices::InputDeviceInfo> = devices::capture_candidates(&all_devices)
             .into_iter()
             .cloned()
             .collect();
-        let selected_nodes: Vec<String> = self.selected_devices.iter().cloned().collect();
-        let _ = selected_nodes;
-        let capture_running = self.capture.is_some();
         let any_unreadable = selectable.iter().any(|d| !d.readable);
+        let adb_list = self.adb_devices.clone();
 
         widgets::card(ui, |ui| {
-            ui.horizontal(|ui| {
-                widgets::section_title(ui, "Input devices");
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui
-                        .add_enabled(!capture_running, egui::Button::new("Clear"))
-                        .clicked()
-                    {
-                        self.selected_devices.clear();
-                    }
-                    if ui
-                        .add_enabled(!capture_running, egui::Button::new("Select readable"))
-                        .clicked()
-                    {
-                        for device in &selectable {
-                            if device.readable {
-                                self.selected_devices.insert(device.event_node.clone());
-                            }
-                        }
-                    }
-                });
-            });
-
-            if selectable.is_empty() {
-                ui.label(
-                    RichText::new("No keyboard, mouse or touchpad devices were found.")
-                        .size(12.5)
-                        .color(TEXT_DIM),
-                );
-            }
+            widgets::section_title(ui, "Devices & display");
 
             for device in &selectable {
                 ui.horizontal(|ui| {
                     let mut checked = self.selected_devices.contains(&device.event_node);
                     let checkbox = ui.add_enabled(
-                        !capture_running && device.readable,
+                        !any_running && device.readable,
                         egui::Checkbox::new(&mut checked, ""),
                     );
                     if checkbox.changed() {
@@ -504,12 +386,6 @@ impl App {
                     if device.is_touchpad {
                         widgets::pill(ui, "touchpad", TEXT_DIM);
                     }
-                    ui.label(
-                        RichText::new(&device.event_node)
-                            .monospace()
-                            .size(11.0)
-                            .color(TEXT_FAINT),
-                    );
                     if !device.readable {
                         ui.label(RichText::new("not readable").size(11.5).color(WARN))
                             .on_hover_text(platform::INPUT_PERMISSION_HINT);
@@ -525,98 +401,11 @@ impl App {
                         .color(WARN),
                 );
             }
-            if let Some(id) = self
-                .capture
-                .as_ref()
-                .and_then(|s| s.shared().gamepad_identity())
-            {
-                ui.add_space(2.0);
-                widgets::status_row(ui, "Virtual gamepad", &id.label, OK);
-            }
-            ui.add_space(2.0);
-            ui.label(
-                RichText::new("Virtual devices are never offered as capture sources.")
-                    .size(11.0)
-                    .color(TEXT_FAINT),
-            );
-            if capture_running {
-                ui.label(
-                    RichText::new("Stop capture to change the device selection.")
-                        .size(11.0)
-                        .color(TEXT_FAINT),
-                );
-            }
-        });
-        ui.add_space(10.0);
 
-        // ----- scrcpy -----------------------------------------------------------
-        let adb_list = self.adb_devices.clone();
-        let mut options = self.scrcpy_options.clone();
-        options.serial = self.selected_serial.clone();
-        let command = scrcpy::scrcpy_args_for(&options, &self.scrcpy_info).join(" ");
-
-        widgets::card(ui, |ui| {
-            widgets::section_title(ui, "scrcpy → Android");
-            if let Some(err) = self.last_scrcpy_error.clone() {
-                if widgets::banner(ui, ERR, &err) {
-                    self.last_scrcpy_error = None;
-                }
-                ui.add_space(4.0);
-            }
-
-            if let Some(session) = &self.scrcpy {
-                widgets::status_row(
-                    ui,
-                    "scrcpy process",
-                    &format!("running (pid {})", session.shared().pid()),
-                    OK,
-                );
-            } else if let Some(exit) = &self.scrcpy_exit {
-                widgets::status_row(ui, "scrcpy process", exit, WARN);
-            } else {
-                widgets::status_row(ui, "scrcpy process", "stopped", TEXT_DIM);
-            }
-
+            ui.add_space(6.0);
             ui.horizontal(|ui| {
-                ui.label(RichText::new("Android device").size(12.5).color(TEXT_DIM));
-                let selected_text = match &self.selected_serial {
-                    Some(serial) => adb_list
-                        .iter()
-                        .find(|d| &d.serial == serial)
-                        .map(|d| format!("{} ({})", adb_device_label(d), d.serial))
-                        .unwrap_or_else(|| serial.clone()),
-                    None => "Automatic (first ready device)".to_string(),
-                };
-                egui::ComboBox::from_id_salt("adb_serial")
-                    .width(300.0)
-                    .selected_text(selected_text)
-                    .show_ui(ui, |ui| {
-                        ui.selectable_value(
-                            &mut self.selected_serial,
-                            None,
-                            "Automatic (first ready device)",
-                        );
-                        for device in &adb_list {
-                            ui.selectable_value(
-                                &mut self.selected_serial,
-                                Some(device.serial.clone()),
-                                format!(
-                                    "{} — {} ({})",
-                                    adb_device_label(device),
-                                    device.serial,
-                                    device.state
-                                ),
-                            );
-                        }
-                    });
-                if ui.button("Refresh").clicked() {
-                    self.refresh_probes();
-                }
-            });
-
-            ui.horizontal(|ui| {
-                ui.checkbox(&mut self.scrcpy_options.fullscreen, "Fullscreen");
-                ui.add_enabled_ui(self.scrcpy.is_none(), |ui| {
+                ui.add_enabled_ui(!any_running, |ui| {
+                    ui.checkbox(&mut self.scrcpy_options.fullscreen, "Fullscreen");
                     ui.add(
                         egui::Slider::new(&mut self.scrcpy_options.max_fps, 15..=144)
                             .text("Max FPS")
@@ -625,65 +414,158 @@ impl App {
                 });
             });
 
-            ui.horizontal(|ui| {
-                if self.scrcpy.is_some() {
-                    let button = egui::Button::new(RichText::new("Stop scrcpy").strong())
-                        .fill(widgets::BG_INSET)
-                        .stroke(Stroke::new(1.0, ERR))
-                        .min_size(Vec2::new(150.0, 32.0));
-                    if ui.add(button).clicked() {
-                        self.stop_scrcpy("stopped by user");
-                    }
+            if adb_list.len() > 1 {
+                ui.add_space(4.0);
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new("Android phone").size(12.5).color(TEXT_DIM));
+                    let selected_text = match &self.selected_serial {
+                        Some(serial) => adb_list
+                            .iter()
+                            .find(|d| &d.serial == serial)
+                            .map(|d| format!("{} ({})", adb_device_label(d), d.serial))
+                            .unwrap_or_else(|| serial.clone()),
+                        None => "Automatic (first ready device)".to_string(),
+                    };
+                    egui::ComboBox::from_id_salt("adb_serial")
+                        .width(300.0)
+                        .selected_text(selected_text)
+                        .show_ui(ui, |ui| {
+                            ui.selectable_value(
+                                &mut self.selected_serial,
+                                None,
+                                "Automatic (first ready device)",
+                            );
+                            for device in &adb_list {
+                                ui.selectable_value(
+                                    &mut self.selected_serial,
+                                    Some(device.serial.clone()),
+                                    format!(
+                                        "{} - {} ({})",
+                                        adb_device_label(device),
+                                        device.serial,
+                                        device.state
+                                    ),
+                                );
+                            }
+                        });
+                });
+            }
+        });
+        ui.add_space(10.0);
+
+        // ----- Advanced / Manual controls (collapsed by default) ---------------
+        let mut options = self.scrcpy_options.clone();
+        options.serial = self.selected_serial.clone();
+        let command = scrcpy::scrcpy_args_for(&options, &self.scrcpy_info).join(" ");
+
+        widgets::card(ui, |ui| {
+            egui::CollapsingHeader::new(
+                RichText::new("Advanced / Manual controls")
+                    .strong()
+                    .size(13.0)
+                    .color(TEXT_DIM),
+            )
+            .default_open(false)
+            .show(ui, |ui| {
+                ui.add_space(4.0);
+
+                if let Some(err) = &sdl_error {
+                    widgets::status_row(
+                        ui,
+                        "SDL3 detection",
+                        &format!("SDL3 init failed: {err}"),
+                        ERR,
+                    );
+                } else if let Some(joystick) = &sdl_ours {
+                    widgets::status_row(
+                        ui,
+                        "SDL3 detection",
+                        &format!(
+                            "detected as {} gamepad \"{}\"",
+                            joystick.gamepad_type, joystick.gamepad_name
+                        ),
+                        OK,
+                    );
                 } else {
-                    let button = egui::Button::new(RichText::new("Launch scrcpy").strong())
-                        .fill(ACCENT_SOFT)
-                        .stroke(Stroke::new(1.0, ACCENT))
-                        .min_size(Vec2::new(150.0, 32.0));
-                    if ui.add_enabled(self.scrcpy_info.available(), button).clicked() {
+                    widgets::status_row(
+                        ui,
+                        "SDL3 detection",
+                        if capture_running {
+                            "virtual gamepad not seen by SDL3 yet"
+                        } else {
+                            "virtual gamepad created when capture starts"
+                        },
+                        TEXT_DIM,
+                    );
+                }
+
+                if let Some(session) = &self.scrcpy {
+                    widgets::status_row(
+                        ui,
+                        "scrcpy process",
+                        &format!("running (pid {})", session.shared().pid()),
+                        OK,
+                    );
+                } else if let Some(exit) = &self.scrcpy_exit {
+                    widgets::status_row(ui, "scrcpy process", exit, WARN);
+                }
+
+                ui.add_space(4.0);
+                ui.add_enabled_ui(!capture_running, |ui| {
+                    if widgets::slider_row_u32(
+                        ui,
+                        "Update rate",
+                        &mut self.tick_hz,
+                        50..=500,
+                        "Engine update rate in Hz (50-500, default 250)",
+                    ) {
+                        self.tick_hz = self.tick_hz.clamp(50, 500);
+                    }
+                });
+
+                ui.add_space(4.0);
+                let can_capture_only = backend_status.is_ok() && selected_readable > 0;
+                ui.horizontal(|ui| {
+                    if capture_running {
+                        if ui.button("Stop capture only").clicked() {
+                            self.linked_session = false;
+                            self.stop_capture("stopped by user");
+                        }
+                    } else if ui
+                        .add_enabled(
+                            can_capture_only,
+                            egui::Button::new("Start capture only (testing)"),
+                        )
+                        .clicked()
+                    {
+                        self.linked_session = false;
+                        self.start_capture();
+                    }
+
+                    if scrcpy_running {
+                        if ui.button("Stop scrcpy only").clicked() {
+                            self.stop_scrcpy("stopped by user");
+                        }
+                    } else if ui
+                        .add_enabled(
+                            self.scrcpy_info.available()
+                                && self.adb_devices.iter().any(|d| d.is_ready()),
+                            egui::Button::new("Launch scrcpy only"),
+                        )
+                        .clicked()
+                    {
                         self.launch_scrcpy();
                     }
-                }
-                if self.scrcpy.is_none() && self.capture.is_none() {
-                    ui.label(
-                        RichText::new(
-                            "Capture is not running — scrcpy will show the phone, but keyboard and mouse input will not reach the game.",
-                        )
-                        .size(11.5)
-                        .color(WARN),
-                    );
-                } else if self.scrcpy.is_none()
-                    && self
-                        .capture
-                        .as_ref()
-                        .map(|s| !s.shared().suspended())
-                        .unwrap_or(false)
-                {
-                    ui.label(
-                        RichText::new(format!(
-                            "Input is grabbed — hold {} to release it (pause) before clicking Launch scrcpy, then click Resume capture or press {} again.",
-                            devices::PAUSE_COMBO_LABEL,
-                            devices::PAUSE_COMBO_LABEL
-                        ))
-                        .size(11.5)
-                        .color(WARN),
-                    );
-                }
-            });
+                });
 
-            ui.add_space(2.0);
-            ui.label(
-                RichText::new(format!("Flags: {command}"))
-                    .monospace()
-                    .size(11.0)
-                    .color(TEXT_FAINT),
-            );
-            ui.label(
-                RichText::new(
-                    "The virtual gamepad mapping is exported through SDL_GAMECONTROLLERCONFIG; keyboard and mouse forwarding are disabled because the app translates them itself.",
-                )
-                .size(11.0)
-                .color(TEXT_FAINT),
-            );
+                ui.add_space(4.0);
+                ui.label(
+                    RichText::new(format!("scrcpy flags: {command}"))
+                        .monospace()
+                        .size(11.0)
+                        .color(TEXT_FAINT),
+                );
+            });
         });
     }
 
@@ -755,7 +637,7 @@ impl App {
                         if ui.button("Cancel").clicked() {
                             self.confirm_delete = false;
                         }
-                    } else if ui.button("Delete…").clicked() {
+                    } else if ui.button("Delete...").clicked() {
                         self.confirm_delete = true;
                     }
                 }
@@ -784,7 +666,7 @@ impl App {
 
         if let Some(target) = self.pending_target {
             let text = format!(
-                "Waiting for input for {} — press a key, mouse button or the wheel, or dismiss to cancel.",
+                "Waiting for input for {} - press a key, mouse button or the wheel, or dismiss to cancel.",
                 target.label()
             );
             if widgets::banner(ui, ACCENT, &text) {
@@ -860,7 +742,7 @@ impl App {
                         let is_pending = pending_target == Some(target);
                         if is_pending {
                             ui.label(
-                                RichText::new("press a key or mouse button…")
+                                RichText::new("press a key or mouse button...")
                                     .color(ACCENT)
                                     .italics()
                                     .size(12.5),
@@ -938,7 +820,7 @@ impl App {
         widgets::page_header(
             ui,
             "Mouse",
-            "Mouse / touchpad motion drives the right stick like a velocity — move to aim, stop and it recenters.",
+            "Mouse / touchpad motion drives the right stick like a velocity - move to aim, stop and it recenters.",
         );
         let state = self.live_state();
         let capture_running = self.capture.is_some();
@@ -981,7 +863,7 @@ impl App {
                     &mut m.smoothing,
                     0.05..=1.0,
                     2,
-                    "Exponential moving average factor — higher is snappier",
+                    "Exponential moving average factor - higher is snappier",
                 );
                 changed |= widgets::slider_row(
                     ui,
@@ -997,7 +879,7 @@ impl App {
                     &mut m.curve,
                     0.25..=4.0,
                     2,
-                    "Exponent applied after the deadzone — 1.0 is linear",
+                    "Exponent applied after the deadzone - 1.0 is linear",
                 );
                 changed |= widgets::slider_row(
                     ui,
@@ -1057,7 +939,7 @@ impl App {
         widgets::card(ui, |ui| {
             widgets::section_title(ui, "How the mouse path works");
             for line in [
-                "Motion is accumulated per tick in device counts and scaled by sensitivity × multiplier; X and Y can be inverted independently.",
+                "Motion is accumulated per tick in device counts and scaled by sensitivity x multiplier; X and Y can be inverted independently.",
                 "The result is clamped to the max stick speed, smoothed with an exponential moving average and shaped by the radial deadzone and response curve.",
                 "When the mouse rests, the stick decays back to neutral at the decay rate. This path is a velocity, not absolute positioning.",
             ] {
@@ -1084,7 +966,7 @@ impl App {
 
         if let Some(dir) = pending {
             let text = format!(
-                "Waiting for input for {} — press a key or mouse button, or dismiss to cancel.",
+                "Waiting for input for {} - press a key or mouse button, or dismiss to cancel.",
                 dir.label()
             );
             if widgets::banner(ui, ACCENT, &text) {
@@ -1118,7 +1000,7 @@ impl App {
                             let is_pending = pending == Some(dir);
                             if is_pending {
                                 ui.label(
-                                    RichText::new("press a key…").color(ACCENT).italics().size(12.5),
+                                    RichText::new("press a key...").color(ACCENT).italics().size(12.5),
                                 );
                             } else {
                                 ui.label(
@@ -1216,7 +1098,7 @@ impl App {
                 &mut m.curve,
                 0.25..=4.0,
                 2,
-                "Exponent applied after the deadzone — 1.0 is linear",
+                "Exponent applied after the deadzone - 1.0 is linear",
             );
             changed |= widgets::slider_row(
                 ui,
@@ -1224,7 +1106,7 @@ impl App {
                 &mut m.ramp_per_second,
                 0.0..=30.0,
                 1,
-                "How fast deflection changes per second — 0 is instant",
+                "How fast deflection changes per second - 0 is instant",
             );
         });
 
@@ -1321,7 +1203,7 @@ impl App {
                         widgets::pill(ui, "virtual gamepad", ACCENT);
                     }
                     ui.label(
-                        RichText::new(format!("id {} · {}", joystick.id, joystick.guid))
+                        RichText::new(format!("id {} | {}", joystick.id, joystick.guid))
                             .monospace()
                             .size(11.0)
                             .color(TEXT_FAINT),
@@ -1376,7 +1258,7 @@ impl App {
                 None => {
                     ui.label(
                         RichText::new(
-                            "No gamepad is being tested. Press Test on a gamepad above — start capture first to create the virtual gamepad.",
+                            "No gamepad is being tested. Press Test on a gamepad above - start capture first to create the virtual gamepad.",
                         )
                         .size(12.0)
                         .color(TEXT_DIM),
@@ -1384,7 +1266,7 @@ impl App {
                 }
                 Some((axes, buttons, name, kind)) => {
                     ui.label(
-                        RichText::new(format!("{name} — {kind}"))
+                        RichText::new(format!("{name} - {kind}"))
                             .size(12.5)
                             .color(TEXT),
                     );

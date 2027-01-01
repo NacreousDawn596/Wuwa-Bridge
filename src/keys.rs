@@ -387,6 +387,95 @@ pub fn from_win_scancode(scan: u16, extended: bool) -> Option<Key> {
     }
 }
 
+/// Map a Windows `KBDLLHOOKSTRUCT` (`scanCode`, `vkCode`, `LLKHF_EXTENDED`) onto
+/// a Linux [`Key`].
+///
+/// Rejects AltGr's synthetic LeftCtrl (`scan == 0x21D`) and extended fake
+/// shifts, normalizes `0xE000`-prefixed scancodes, and falls back to `vkCode`
+/// when a keyboard driver omits or alters `scanCode` for common keys/modifiers.
+pub fn from_win_key(scan: u16, vk: u32, extended: bool) -> Option<Key> {
+    if scan == 0x21D {
+        return None;
+    }
+    if extended && (scan == 0x2A || scan == 0x36) {
+        return None;
+    }
+    let (norm_scan, norm_ext) = if (scan & 0xFF00) == 0xE000 {
+        (scan & 0x00FF, true)
+    } else {
+        (scan, extended)
+    };
+    if let Some(key) = from_win_scancode(norm_scan, norm_ext) {
+        return Some(key);
+    }
+    from_win_vk(vk)
+}
+
+fn from_win_vk(vk: u32) -> Option<Key> {
+    Some(match vk {
+        0x08 => Key::KEY_BACKSPACE,
+        0x09 => Key::KEY_TAB,
+        0x0D => Key::KEY_ENTER,
+        0x1B => Key::KEY_ESC,
+        0x20 => Key::KEY_SPACE,
+        0x21 => Key::KEY_PAGEUP,
+        0x22 => Key::KEY_PAGEDOWN,
+        0x23 => Key::KEY_END,
+        0x24 => Key::KEY_HOME,
+        0x25 => Key::KEY_LEFT,
+        0x26 => Key::KEY_UP,
+        0x27 => Key::KEY_RIGHT,
+        0x28 => Key::KEY_DOWN,
+        0x2D => Key::KEY_INSERT,
+        0x2E => Key::KEY_DELETE,
+        0x30 => Key::KEY_0,
+        0x31 => Key::KEY_1,
+        0x32 => Key::KEY_2,
+        0x33 => Key::KEY_3,
+        0x34 => Key::KEY_4,
+        0x35 => Key::KEY_5,
+        0x36 => Key::KEY_6,
+        0x37 => Key::KEY_7,
+        0x38 => Key::KEY_8,
+        0x39 => Key::KEY_9,
+        0x41 => Key::KEY_A,
+        0x42 => Key::KEY_B,
+        0x43 => Key::KEY_C,
+        0x44 => Key::KEY_D,
+        0x45 => Key::KEY_E,
+        0x46 => Key::KEY_F,
+        0x47 => Key::KEY_G,
+        0x48 => Key::KEY_H,
+        0x49 => Key::KEY_I,
+        0x4A => Key::KEY_J,
+        0x4B => Key::KEY_K,
+        0x4C => Key::KEY_L,
+        0x4D => Key::KEY_M,
+        0x4E => Key::KEY_N,
+        0x4F => Key::KEY_O,
+        0x50 => Key::KEY_P,
+        0x51 => Key::KEY_Q,
+        0x52 => Key::KEY_R,
+        0x53 => Key::KEY_S,
+        0x54 => Key::KEY_T,
+        0x55 => Key::KEY_U,
+        0x56 => Key::KEY_V,
+        0x57 => Key::KEY_W,
+        0x58 => Key::KEY_X,
+        0x59 => Key::KEY_Y,
+        0x5A => Key::KEY_Z,
+        0x5B => Key::KEY_LEFTMETA,
+        0x5C => Key::KEY_RIGHTMETA,
+        0xA0 => Key::KEY_LEFTSHIFT,
+        0xA1 => Key::KEY_RIGHTSHIFT,
+        0xA2 => Key::KEY_LEFTCTRL,
+        0xA3 => Key::KEY_RIGHTCTRL,
+        0xA4 => Key::KEY_LEFTALT,
+        0xA5 => Key::KEY_RIGHTALT,
+        _ => return None,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -432,5 +521,16 @@ mod tests {
         assert_eq!(from_win_scancode(0x2A, true), None);
         assert_eq!(from_win_scancode(0x36, true), None);
         assert_eq!(from_win_scancode(0, false), None);
+    }
+
+    #[test]
+    fn win_key_handles_e0_prefix_and_vk_fallback() {
+        assert_eq!(from_win_key(0xE038, 0xA5, false), Some(Key::KEY_RIGHTALT));
+        assert_eq!(from_win_key(0, 0xA4, false), Some(Key::KEY_LEFTALT));
+        assert_eq!(from_win_key(0, 0x50, false), Some(Key::KEY_P));
+        assert_eq!(from_win_key(0, 0x58, false), Some(Key::KEY_X));
+        // Still ignores AltGr synthetic Ctrl and extended fake shifts
+        assert_eq!(from_win_key(0x21D, 0xA2, false), None);
+        assert_eq!(from_win_key(0x2A, 0xA0, true), None);
     }
 }

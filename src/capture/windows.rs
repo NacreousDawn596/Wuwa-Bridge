@@ -24,15 +24,15 @@ use windows_sys::Win32::UI::Input::{
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     CallNextHookEx, CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetMessageW,
     PostThreadMessageW, RegisterClassW, SetWindowsHookExW, TranslateMessage, UnhookWindowsHookEx,
-    HHOOK, KBDLLHOOKSTRUCT, LLKHF_EXTENDED, LLKHF_INJECTED, LLMHF_INJECTED, MSG, MSLLHOOKSTRUCT,
-    WH_KEYBOARD_LL, WH_MOUSE_LL, WM_INPUT, WM_KEYDOWN, WM_KEYUP, WM_MOUSEMOVE, WM_QUIT,
-    WM_SYSKEYDOWN, WM_SYSKEYUP, WNDCLASSW,
+    HHOOK, KBDLLHOOKSTRUCT, LLKHF_ALTDOWN, LLKHF_EXTENDED, LLKHF_INJECTED, LLMHF_INJECTED, MSG,
+    MSLLHOOKSTRUCT, WH_KEYBOARD_LL, WH_MOUSE_LL, WM_INPUT, WM_KEYDOWN, WM_KEYUP, WM_MOUSEMOVE,
+    WM_QUIT, WM_SYSKEYDOWN, WM_SYSKEYUP, WNDCLASSW,
 };
 
 use super::backend::{InputBackend, PollOutcome};
 use super::win_translate::{mouse_message_events, AbsMouseTracker, PassThrough, WheelAccumulator};
-use crate::devices::{EMERGENCY_KEYS, PSEUDO_KEYBOARD_PATH, PSEUDO_MOUSE_PATH};
-use crate::keys::{from_win_scancode, Key, RawEvent};
+use crate::devices::{PSEUDO_KEYBOARD_PATH, PSEUDO_MOUSE_PATH};
+use crate::keys::{from_win_key, Key, RawEvent};
 
 const HID_USAGE_PAGE_GENERIC: u16 = 0x01;
 const HID_USAGE_GENERIC_MOUSE: u16 = 0x02;
@@ -324,7 +324,7 @@ unsafe extern "system" fn keyboard_proc(code: i32, wparam: WPARAM, lparam: LPARA
         return CallNextHookEx(null_mut(), code, wparam, lparam);
     }
     let extended = kb.flags & LLKHF_EXTENDED != 0;
-    let Some(key) = from_win_scancode(kb.scanCode as u16, extended) else {
+    let Some(key) = from_win_key(kb.scanCode as u16, kb.vkCode, extended) else {
         return CallNextHookEx(null_mut(), code, wparam, lparam);
     };
     let pressed = match wparam as u32 {
@@ -343,16 +343,47 @@ unsafe extern "system" fn keyboard_proc(code: i32, wparam: WPARAM, lparam: LPARA
         } else {
             state.keys_down.remove(&key);
         }
+        let ctrl = state.keys_down.contains(&Key::KEY_LEFTCTRL)
+            || state.keys_down.contains(&Key::KEY_RIGHTCTRL);
+        let alt_in_set = state.keys_down.contains(&Key::KEY_LEFTALT)
+            || state.keys_down.contains(&Key::KEY_RIGHTALT);
+        let alt = alt_in_set || (kb.flags & LLKHF_ALTDOWN != 0);
+        let shift = state.keys_down.contains(&Key::KEY_LEFTSHIFT)
+            || state.keys_down.contains(&Key::KEY_RIGHTSHIFT);
+
         // Failsafe: release both block flags directly inside the hook thread
-        // as soon as the emergency chord is held.
-        if EMERGENCY_KEYS.iter().all(|k| state.keys_down.contains(k)) {
+        // as soon as Ctrl+Alt+X (emergency) or Ctrl+Alt+P (pause while active)
+        // is pressed, using either Left or Right Ctrl/Alt.
+        let is_emergency = pressed && ctrl && alt && (key == Key::KEY_X || kb.vkCode == 0x58);
+        let is_pause_while_blocking = pressed
+            && ctrl
+            && alt
+            && (key == Key::KEY_P || kb.vkCode == 0x50)
+            && (state.block_kbd.load(Ordering::Acquire)
+                || state.block_mouse.load(Ordering::Acquire));
+
+        if is_emergency || is_pause_while_blocking {
             state.block_kbd.store(false, Ordering::SeqCst);
             state.block_mouse.store(false, Ordering::SeqCst);
+            if !alt_in_set {
+                let _ = state.tx.send(RawEvent::key(Key::KEY_LEFTALT, 1));
+            }
         }
+
         let _ = state
             .tx
             .send(RawEvent::key(key, if pressed { 1 } else { 0 }));
         let _ = state.tx.send(RawEvent::syn_report());
+
+        // Never swallow Ctrl+Shift+Esc (Windows Task Manager) as an extra escape hatch.
+        if ctrl && shift && key == Key::KEY_ESC {
+            return false;
+        }
+        // Always swallow the chord key itself so P/X doesn't type into an app.
+        if is_emergency || is_pause_while_blocking {
+            return true;
+        }
+
         let blocking = state.block_kbd.load(Ordering::Acquire);
         state.pass.should_swallow(key.0, pressed, blocking)
     });

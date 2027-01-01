@@ -29,7 +29,6 @@ use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use crate::config::{MouseButton, Profile};
-use crate::devices::{EMERGENCY_KEYS, PAUSE_KEYS};
 use crate::gamepad::{GamepadIdentity, GamepadState, VirtualGamepad};
 use crate::keys::{EventKind, Key, RawEvent};
 use crate::platform;
@@ -389,15 +388,22 @@ pub fn mouse_button_for(code: Key) -> Option<MouseButton> {
     }
 }
 
-/// True when the emergency release combination is currently held.
-pub fn emergency_pressed(frame: &InputFrame) -> bool {
-    EMERGENCY_KEYS.iter().all(|key| frame.keys.contains(key))
+fn ctrl_and_alt_held(frame: &InputFrame) -> bool {
+    let ctrl = frame.keys.contains(&Key::KEY_LEFTCTRL) || frame.keys.contains(&Key::KEY_RIGHTCTRL);
+    let alt = frame.keys.contains(&Key::KEY_LEFTALT) || frame.keys.contains(&Key::KEY_RIGHTALT);
+    ctrl && alt
 }
 
-/// True when the pause/resume combination is currently held (ungrabs in
-/// output mode without stopping capture, or re-grabs while paused).
+/// True when the emergency release combination (`Ctrl + Alt + X`, either Left
+/// or Right Ctrl/Alt) is currently held.
+pub fn emergency_pressed(frame: &InputFrame) -> bool {
+    ctrl_and_alt_held(frame) && frame.keys.contains(&Key::KEY_X)
+}
+
+/// True when the pause/resume combination (`Ctrl + Alt + P`, either Left or
+/// Right Ctrl/Alt) is currently held.
 pub fn pause_pressed(frame: &InputFrame) -> bool {
-    PAUSE_KEYS.iter().all(|key| frame.keys.contains(key))
+    ctrl_and_alt_held(frame) && frame.keys.contains(&Key::KEY_P)
 }
 
 fn run_engine(
@@ -716,6 +722,28 @@ mod tests {
         ingest_event(&mut frame, &key_event(Key::KEY_X, 1));
         assert!(emergency_pressed(&frame));
         assert!(!pause_pressed(&frame));
+    }
+
+    #[test]
+    fn emergency_and_pause_accept_left_or_right_modifiers() {
+        for (ctrl, alt) in [
+            (Key::KEY_LEFTCTRL, Key::KEY_LEFTALT),
+            (Key::KEY_LEFTCTRL, Key::KEY_RIGHTALT),
+            (Key::KEY_RIGHTCTRL, Key::KEY_LEFTALT),
+            (Key::KEY_RIGHTCTRL, Key::KEY_RIGHTALT),
+        ] {
+            let mut frame = InputFrame::default();
+            ingest_event(&mut frame, &key_event(ctrl, 1));
+            ingest_event(&mut frame, &key_event(alt, 1));
+            ingest_event(&mut frame, &key_event(Key::KEY_P, 1));
+            assert!(pause_pressed(&frame), "pause failed for {ctrl:?}+{alt:?}");
+            ingest_event(&mut frame, &key_event(Key::KEY_P, 0));
+            ingest_event(&mut frame, &key_event(Key::KEY_X, 1));
+            assert!(
+                emergency_pressed(&frame),
+                "emergency failed for {ctrl:?}+{alt:?}"
+            );
+        }
     }
 
     #[test]

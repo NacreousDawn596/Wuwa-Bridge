@@ -122,7 +122,10 @@ pub struct App {
 
     devices: Vec<InputDeviceInfo>,
     selected_devices: HashSet<String>,
+    backend_status: Result<(), String>,
+    last_backend_check: Instant,
     capture: Option<CaptureSession>,
+    linked_session: bool,
     last_capture_error: Option<String>,
     emergency_notice: Option<String>,
     capture_was_suspended: bool,
@@ -145,6 +148,8 @@ pub struct App {
     last_scrcpy_error: Option<String>,
     scrcpy_exit: Option<String>,
     probe_rx: Option<Receiver<ProbeMsg>>,
+    adb_poll_rx: Option<Receiver<Result<Vec<AdbDevice>, String>>>,
+    last_adb_poll: Instant,
     probing: bool,
 
     sdl_list: Vec<JoystickInfo>,
@@ -204,6 +209,8 @@ impl App {
             }
         };
 
+        let backend_status = crate::platform::gamepad_backend_status();
+
         let mut app = Self {
             log,
             profile,
@@ -216,7 +223,10 @@ impl App {
             tab: Tab::Dashboard,
             devices,
             selected_devices,
+            backend_status,
+            last_backend_check: Instant::now(),
             capture: None,
+            linked_session: false,
             last_capture_error: None,
             emergency_notice: None,
             capture_was_suspended: false,
@@ -243,6 +253,8 @@ impl App {
             last_scrcpy_error: None,
             scrcpy_exit: None,
             probe_rx: None,
+            adb_poll_rx: None,
+            last_adb_poll: Instant::now(),
             probing: false,
             sdl_list,
             sdl_error,
@@ -257,6 +269,7 @@ impl App {
 
     fn poll_all(&mut self) {
         self.poll_probes();
+        self.poll_adb_background();
         self.poll_binding();
         self.poll_capture();
         self.poll_scrcpy();
@@ -265,12 +278,58 @@ impl App {
             self.last_device_scan = Instant::now();
             self.rescan_devices();
         }
+        if self.capture.is_none() && self.last_backend_check.elapsed() >= Duration::from_secs(2) {
+            self.last_backend_check = Instant::now();
+            self.backend_status = crate::platform::gamepad_backend_status();
+        }
+        if self.capture.is_none()
+            && self.scrcpy.is_none()
+            && !self.probing
+            && self.adb_poll_rx.is_none()
+            && self.last_adb_poll.elapsed() >= Duration::from_secs(3)
+        {
+            if let Some(adb_path) = self.adb_info.path.clone() {
+                self.last_adb_poll = Instant::now();
+                let (tx, rx) = mpsc::channel();
+                thread::spawn(move || {
+                    let _ = tx.send(scrcpy::list_adb_devices(&adb_path));
+                });
+                self.adb_poll_rx = Some(rx);
+            }
+        }
         if let Some(at) = self.copy_flash {
             if at.elapsed() >= Duration::from_secs(2) {
                 self.copy_flash = None;
             }
         }
         self.sync_profile();
+    }
+
+    fn poll_adb_background(&mut self) {
+        let Some(rx) = self.adb_poll_rx.take() else {
+            return;
+        };
+        match rx.try_recv() {
+            Ok(Ok(list)) => {
+                if list != self.adb_devices {
+                    if let Some(sel) = &self.selected_serial {
+                        if !list.iter().any(|d| &d.serial == sel) {
+                            self.selected_serial = None;
+                        }
+                    }
+                    self.adb_devices = list;
+                    self.adb_error = None;
+                }
+            }
+            Ok(Err(err)) => {
+                self.adb_error = Some(err);
+                self.adb_devices.clear();
+            }
+            Err(TryRecvError::Empty) => {
+                self.adb_poll_rx = Some(rx);
+            }
+            Err(TryRecvError::Disconnected) => {}
+        }
     }
 
     // ----- tools: scrcpy / adb -------------------------------------------------
@@ -292,7 +351,7 @@ impl App {
         self.probe_rx = Some(rx);
         self.probing = true;
         self.log
-            .push("probing scrcpy, adb and connected Android devices…");
+            .push("probing scrcpy, adb and connected Android devices...");
     }
 
     fn poll_probes(&mut self) {
@@ -368,7 +427,7 @@ impl App {
                     } else {
                         for d in &list {
                             self.log.push(format!(
-                                "Android device {} · {} · {}",
+                                "Android device {} | {} | {}",
                                 d.serial,
                                 if d.model.is_empty() {
                                     "unknown model"
@@ -430,6 +489,103 @@ impl App {
         }
     }
 
+    /// Checks every condition required before One-Click Start is allowed.
+    /// Returns an empty list only when everything is ready.
+    pub(crate) fn readiness_issues(&self) -> Vec<String> {
+        let mut issues = Vec::new();
+        if let Err(err) = &self.backend_status {
+            issues.push(format!("Virtual gamepad not ready: {err}"));
+        }
+        let readable_selected = self
+            .devices
+            .iter()
+            .any(|d| d.readable && self.selected_devices.contains(&d.event_node));
+        if !readable_selected {
+            issues.push("Select at least one readable keyboard or mouse device.".to_string());
+        }
+        if self.probing {
+            issues.push("Checking scrcpy, adb and Android device...".to_string());
+        } else {
+            if !self.scrcpy_info.available() {
+                issues.push(format!(
+                    "scrcpy not ready: {}",
+                    self.scrcpy_info
+                        .error
+                        .as_deref()
+                        .unwrap_or("not found in PATH")
+                ));
+            } else if !self.scrcpy_info.supports_gamepad_uhid {
+                issues.push(
+                    "Installed scrcpy does not support --gamepad=uhid (need 3.x+).".to_string(),
+                );
+            }
+            if !self.adb_info.available() {
+                issues.push(format!(
+                    "adb not ready: {}",
+                    self.adb_info
+                        .error
+                        .as_deref()
+                        .unwrap_or("not found in PATH")
+                ));
+            } else if !self.adb_devices.iter().any(|d| d.is_ready()) {
+                if let Some(d) = self.adb_devices.first() {
+                    issues.push(format!(
+                        "Android phone is '{}' (unlock phone and accept USB debugging prompt).",
+                        d.state
+                    ));
+                } else {
+                    issues.push(
+                        "No Android phone connected (plug in via USB with USB debugging enabled)."
+                            .to_string(),
+                    );
+                }
+            }
+        }
+        issues
+    }
+
+    /// One-click start: verifies every condition is met, starts virtual gamepad +
+    /// input capture, then launches scrcpy automatically. Refuses to start
+    /// anything if any requirement is missing.
+    pub(crate) fn start_all(&mut self) {
+        if self.capture.is_some() || self.scrcpy.is_some() {
+            return;
+        }
+        self.backend_status = crate::platform::gamepad_backend_status();
+        let issues = self.readiness_issues();
+        if !issues.is_empty() {
+            self.last_capture_error = Some(issues.join(" "));
+            return;
+        }
+        self.start_capture();
+        if self.capture.is_none() {
+            return;
+        }
+        // Give the OS/SDL3 a moment to expose the freshly plugged virtual gamepad
+        // before scrcpy enumerates controllers on startup.
+        thread::sleep(Duration::from_millis(250));
+        self.launch_scrcpy();
+        if self.scrcpy.is_none() {
+            let reason = self
+                .last_scrcpy_error
+                .clone()
+                .unwrap_or_else(|| "scrcpy failed to start".to_string());
+            self.stop_capture(&reason);
+            self.last_capture_error =
+                Some(format!("Cancelled start because scrcpy failed: {reason}"));
+            self.linked_session = false;
+            return;
+        }
+        self.linked_session = true;
+    }
+
+    /// Stop both capture and scrcpy cleanly.
+    pub(crate) fn stop_all(&mut self, reason: &str) {
+        self.linked_session = false;
+        self.stop_capture(reason);
+        self.stop_scrcpy(reason);
+    }
+
     fn poll_scrcpy(&mut self) {
         let mut ended: Option<Option<i32>> = None;
         if let Some(session) = &self.scrcpy {
@@ -447,6 +603,10 @@ impl App {
             };
             self.log.push(message.clone());
             self.scrcpy_exit = Some(message);
+            if self.linked_session {
+                self.linked_session = false;
+                self.stop_capture("scrcpy closed");
+            }
         }
     }
 
@@ -512,6 +672,11 @@ impl App {
 
     fn start_capture(&mut self) {
         if self.capture.is_some() {
+            return;
+        }
+        self.backend_status = crate::platform::gamepad_backend_status();
+        if let Err(err) = &self.backend_status {
+            self.last_capture_error = Some(err.clone());
             return;
         }
         self.pending_target = None;
@@ -598,6 +763,7 @@ impl App {
             }
         }
         if let Some((message, emergency)) = outcome {
+            self.linked_session = false;
             if let Some(mut session) = self.capture.take() {
                 session.stop();
             }
@@ -724,12 +890,12 @@ impl App {
                 if let Some(target) = self.pending_target {
                     if let Some(slot) = profile.bindings.get_mut(target) {
                         *slot = source;
-                        assigned = Some(format!("bound {} → {}", target.label(), source.label()));
+                        assigned = Some(format!("bound {} -> {}", target.label(), source.label()));
                     }
                 } else if let Some(dir) = self.pending_movement {
                     let slot = dir.get_mut(&mut profile.movement);
                     *slot = source;
-                    assigned = Some(format!("bound {} → {}", dir.label(), source.label()));
+                    assigned = Some(format!("bound {} -> {}", dir.label(), source.label()));
                 }
             }
             if let Some(text) = assigned {
@@ -977,7 +1143,7 @@ impl App {
                 );
                 ui.add_space(6.0);
                 ui.label(
-                    RichText::new("keyboard + mouse → virtual Xbox gamepad → scrcpy UHID")
+                    RichText::new("keyboard + mouse -> virtual Xbox gamepad -> scrcpy UHID")
                         .size(12.0)
                         .color(widgets::TEXT_FAINT),
                 );
@@ -1079,7 +1245,7 @@ impl App {
                             widgets::status_dot(ui, widgets::WARN);
                             ui.label(
                                 RichText::new(
-                                    "Capture paused — input released for the desktop; virtual gamepad neutral. Click Resume capture or press CTRL+ALT+P again.",
+                                    "Capture paused - input released for the desktop; virtual gamepad neutral. Click Resume or press CTRL+ALT+P again.",
                                 )
                                 .size(12.0)
                                 .color(widgets::TEXT_DIM),
@@ -1088,7 +1254,7 @@ impl App {
                             widgets::status_dot(ui, widgets::OK);
                             ui.label(
                                 RichText::new(format!(
-                                    "Capture running · {} Hz · {} device(s) grabbed · {} ticks",
+                                    "Capture running | {} Hz | {} device(s) grabbed | {} ticks",
                                     shared.measured_hz(),
                                     shared.grabbed_devices().len(),
                                     shared.ticks()
@@ -1101,7 +1267,7 @@ impl App {
                         widgets::status_dot(ui, widgets::TEXT_FAINT);
                         ui.label(
                             RichText::new(
-                                "Capture stopped — keyboard and mouse (or touchpad) are free",
+                                "Capture stopped - keyboard and mouse (or touchpad) are free",
                             )
                             .size(12.0)
                             .color(widgets::TEXT_DIM),

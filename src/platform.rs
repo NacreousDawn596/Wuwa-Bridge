@@ -17,7 +17,7 @@ pub const GRAB_MECHANISM: &str = "low-level input hooks";
 
 #[cfg(target_os = "linux")]
 pub const INPUT_PERMISSION_HINT: &str =
-    "Some devices are not readable by this user. Fix: add your user to the `input` group, or install the udev rule (TAG+=\"uaccess\") — see docs/NIXOS_SETUP.md.";
+    "Some devices are not readable by this user. Fix: add your user to the `input` group, or install the udev rule (TAG+=\"uaccess\") - see docs/NIXOS_SETUP.md.";
 #[cfg(windows)]
 pub const INPUT_PERMISSION_HINT: &str = "Windows needs no input permissions.";
 
@@ -29,7 +29,7 @@ pub fn gamepad_backend_status() -> Result<(), String> {
             .write(true)
             .open("/dev/uinput")
             .map(|_| ())
-            .map_err(|e| format!("no write access to /dev/uinput ({e}) — see {SETUP_DOC}"))
+            .map_err(|e| format!("no write access to /dev/uinput ({e}) - see {SETUP_DOC}"))
     }
     #[cfg(windows)]
     {

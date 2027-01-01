@@ -13,7 +13,6 @@ $ZipPath = Join-Path $OutDir "wuwa-bridge-windows-x86_64.zip"
 
 $Files = @(
     @{ Src = (Join-Path $TargetDir "wuwa-bridge.exe"); Dest = "wuwa-bridge.exe" },
-    @{ Src = (Join-Path $TargetDir "wuwa-probe.exe");  Dest = "wuwa-probe.exe" },
     @{ Src = (Join-Path $TargetDir "SDL3.dll");        Dest = "SDL3.dll" },
     @{ Src = (Join-Path $RepoRoot "LICENSE");          Dest = "LICENSE" },
     @{ Src = (Join-Path $RepoRoot "docs\WINDOWS_SETUP.md"); Dest = "WINDOWS_SETUP.md" }

@@ -4,12 +4,13 @@
 
 Automated and probe checks run on Windows (rustc 1.101.0, MSVC, SDL3 3.4.20, scrcpy 5.1, adb 37.0.4, ViGEmBus 1.22.0):
 
-- `cargo test`: **66 passed, 0 failed** (including `win_translate`, `from_win_scancode`, `xusb_report`, `capture::tests::open_and_drop_installs_and_removes_hooks`, and engine FakeBackend tests).
+- `cargo test`: **68 passed, 0 failed** (including `win_translate`, `from_win_scancode`, `from_win_key`, `xusb_report`, `emergency_and_pause_accept_left_or_right_modifiers`, `capture::tests::open_and_drop_installs_and_removes_hooks`, and engine FakeBackend tests).
 - `cargo clippy --all-targets -- -D warnings`: **pass**.
-- `cargo build --release` + `scripts/package-windows.ps1`: **pass** (`dist/wuwa-bridge-windows-x86_64.zip`, 4.5 MB, with `SDL3.dll` bundled).
+- `cargo build --release` + `scripts/package-windows.ps1`: **pass** (`dist/wuwa-bridge-windows-x86_64.zip` with single `wuwa-bridge.exe` + `SDL3.dll`).
 - `wuwa-probe devices`: **pass** (lists `win:keyboard`, `win:mouse`, and physical Raw Input HID/mouse/keyboard devices).
 - `wuwa-probe scrcpy probe`: **pass** (scrcpy 5.1 + bundled adb 37.0.4 detected, `--gamepad=uhid --keyboard=disabled --mouse=disabled` verified).
-- `wuwa-probe gamepad-selftest` / `sdl selftest`: `ViGEmBus` service is `RUNNING`, `Client::connect()` succeeded, and `plugin()` returned `WinError(483)` immediately after driver install (reboot required to finish ViGEmBus initialization). Not yet verified on a real phone.
+- `wuwa-probe gamepad-selftest --pattern`: **pass** (`ViGEm Xbox 360 controller`, `0x045e:0x028e`, detected by SDL3 as `xbox360`).
+- `wuwa-probe sdl selftest`: **pass** — all 6 axes and all 15 buttons **including Guide** round-tripped cleanly through ViGEmBus + SDL3 (SDL3 XInput Y-axis neutral reads `-1` due to bitwise inversion, within ±1 tolerance).
 
 Manual checklist still to run after reboot / with a phone attached:
 - `wuwa-probe gamepad-selftest --pattern` and `wuwa-probe sdl selftest` (confirm Guide button behavior).

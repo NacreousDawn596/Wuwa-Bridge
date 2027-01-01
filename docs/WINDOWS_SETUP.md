@@ -21,29 +21,25 @@ Download **scrcpy** (3.3.4+ or 5.0.1+) from GitHub Releases (or `winget install 
 
 Enable **USB debugging** on your phone, connect via USB, and accept the RSA debugging prompt so `adb devices` lists it as `device`.
 
-## 4. Verify with `wuwa-probe`
+## 4. Launch WuWa Bridge (One-Click Start)
 
-Unzip WuWa Bridge (keeping `SDL3.dll` next to the `.exe` files) and run:
+Unzip WuWa Bridge (keeping `SDL3.dll` next to `wuwa-bridge.exe`) and double-click **`wuwa-bridge.exe`**.
 
-```powershell
-.\wuwa-probe.exe devices
-.\wuwa-probe.exe gamepad-selftest
-.\wuwa-probe.exe sdl selftest
-.\wuwa-probe.exe scrcpy probe
-```
+1. Wait until all four readiness checks on the Dashboard are green (Virtual gamepad, Input devices, scrcpy + adb, Android phone). **Start Playing** stays disabled if anything is missing so your keyboard and mouse are never grabbed prematurely.
+2. Click **Start Playing** — WuWa Bridge creates the virtual Xbox 360 gamepad, starts capturing input, and launches `scrcpy` automatically in one click.
+3. Closing the `scrcpy` window automatically stops capture and frees your mouse and keyboard.
+4. In Wuthering Waves, switch **Settings -> Controls** to **Controller**.
 
-## 5. First-run flow
+## Hotkeys
 
-1. Open `wuwa-bridge.exe`.
-2. Under **Input devices**, tick **All keyboards** and/or **All mice and touchpads** and press **Start capture**.
-3. Hold **Left Ctrl + Right Alt + P** to pause and release input back to the desktop, then click **Launch scrcpy**.
-4. Resume capture with **Left Ctrl + Right Alt + P** (or **Resume capture**).
-5. In Wuthering Waves, switch **Settings → Controls** to **Controller**.
+- **Pause / unlock mouse & keyboard:** `Ctrl + Alt + P` (works with Left or Right Ctrl and Left or Right Alt). Press again or click **Resume Playing** to resume.
+- **Emergency stop:** `Ctrl + Alt + X` (Left or Right Ctrl/Alt) immediately unblocks input and stops capture.
+- `Ctrl + Shift + Esc` (Task Manager) and `Ctrl + Alt + Del` are never blocked.
 
 ## Windows-specific notes
 
 - **Class-wide capture:** Low-level hooks cannot distinguish individual physical devices, so capture blocks *all* keyboards or *all* mice/touchpads of the selected class.
-- **Emergency release:** Hold **Left Ctrl + Right Alt + X** to stop capture and unblock input immediately. `Ctrl+Alt+Del` always works as a last-resort OS escape.
+- **Emergency release:** Hold **Ctrl + Alt + X** (Left or Right Ctrl/Alt) to stop capture and unblock input immediately. `Ctrl+Shift+Esc` and `Ctrl+Alt+Del` always work as OS escapes.
 - **Elevated windows (UIPI):** Input directed to administrator windows cannot be captured or blocked by a non-elevated process.
 - **SmartScreen:** Unsigned executables may trigger a Windows SmartScreen warning on first launch.
 - **Profiles:** Stored as TOML files in `%APPDATA%\wuwa-bridge\profiles\`.
